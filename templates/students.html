@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block page_title %}Student Management{% endblock %}
+
+{% block content %}
+<div class="students-page">
+    <!-- Header with Action -->
+    <div class="d-flex justify-content-between align-items-center mb-4" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
+        <div>
+            <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700; color: #2d3436;">Student Directory</h2>
+            <p style="margin: 4px 0 0; color: #858796; font-size: 0.9rem;">View, search, filter, and manage student enrollments and records.</p>
+        </div>
+        <div>
+            <a href="/admission" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 8px;">
+                <i class="fas fa-user-plus"></i> Add Student
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter Bar Card -->
+    <div class="card filter-bar mb-4" style="margin-bottom: 24px;">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('students') }}" style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end;">
+                <!-- Search Input -->
+                <div class="form-group" style="flex: 2; min-width: 220px; margin-bottom: 0;">
+                    <label for="search" style="display: block; font-weight: 600; font-size: 0.85rem; color: #2d3436; margin-bottom: 6px;">
+                        <i class="fas fa-search" style="color: #858796;"></i> Search
+                    </label>
+                    <input type="text" id="search" name="search" class="form-control" placeholder="Search by Student ID, Name..." value="{{ search if search else '' }}" style="width: 100%;">
+                </div>
+
+                <!-- Department Select -->
+                <div class="form-group" style="flex: 1.5; min-width: 180px; margin-bottom: 0;">
+                    <label for="department" style="display: block; font-weight: 600; font-size: 0.85rem; color: #2d3436; margin-bottom: 6px;">
+                        <i class="fas fa-building" style="color: #858796;"></i> Department
+                    </label>
+                    <select id="department" name="department" class="form-control" style="width: 100%;">
+                        <option value="">All Departments</option>
+                        {% for dept in departments %}
+                        <option value="{{ dept }}" {% if dept_filter == dept %}selected{% endif %}>{{ dept }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Year Select -->
+                <div class="form-group" style="flex: 1; min-width: 140px; margin-bottom: 0;">
+                    <label for="year" style="display: block; font-weight: 600; font-size: 0.85rem; color: #2d3436; margin-bottom: 6px;">
+                        <i class="fas fa-calendar" style="color: #858796;"></i> Admission Year
+                    </label>
+                    <select id="year" name="year" class="form-control" style="width: 100%;">
+                        <option value="">All Years</option>
+                        {% for yr in years %}
+                        <option value="{{ yr }}" {% if year_filter|string == yr|string %}selected{% endif %}>{{ yr }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Submit and Reset Buttons -->
+                <div style="display: flex; gap: 8px;">
+                    <button type="submit" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 6px;">
+                        <i class="fas fa-filter"></i> Filter
+                    </button>
+                    {% if search or dept_filter or year_filter %}
+                    <a href="{{ url_for('students') }}" class="btn btn-secondary" title="Reset Filters" style="display: inline-flex; align-items: center; gap: 6px;">
+                        <i class="fas fa-times"></i> Clear
+                    </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Students Count and Table Card -->
+    <div class="card">
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e3e6f0; padding: 16px 20px;">
+            <div style="font-weight: 600; color: #2d3436; font-size: 1rem;">
+                Showing {{ students|length }} students
+                {% if search or dept_filter or year_filter %}
+                <span style="font-size: 0.85rem; font-weight: normal; color: #858796; margin-left: 8px;">(filtered)</span>
+                {% endif %}
+            </div>
+            {% if students %}
+            <span class="badge badge-info" style="font-size: 0.8rem;">Total: {{ students|length }}</span>
+            {% endif %}
+        </div>
+
+        <div class="card-body" style="padding: 0;">
+            {% if students and students|length > 0 %}
+            <div style="overflow-x: auto;">
+                <table class="data-table" style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead>
+                        <tr style="background-color: #f8f9fc; border-bottom: 2px solid #e3e6f0; color: #4e73df; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;">
+                            <th style="padding: 14px 16px; width: 50px;">#</th>
+                            <th style="padding: 14px 16px;">Student ID</th>
+                            <th style="padding: 14px 16px;">Name</th>
+                            <th style="padding: 14px 16px;">Gender</th>
+                            <th style="padding: 14px 16px;">Department</th>
+                            <th style="padding: 14px 16px;">Course</th>
+                            <th style="padding: 14px 16px;">Year</th>
+                            <th style="padding: 14px 16px;">Status</th>
+                            <th style="padding: 14px 16px; text-align: center; width: 140px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr style="border-bottom: 1px solid #e3e6f0; transition: background-color 0.15s ease;">
+                            <td style="padding: 12px 16px; color: #858796; font-size: 0.85rem;">{{ loop.index }}</td>
+                            <td style="padding: 12px 16px; font-weight: 600;">
+                                <a href="/students/{{ student.id }}" style="color: #4e73df; text-decoration: none;">
+                                    {{ student.student_id }}
+                                </a>
+                            </td>
+                            <td style="padding: 12px 16px; font-weight: 500; color: #2d3436;">{{ student.name }}</td>
+                            <td style="padding: 12px 16px; color: #858796;">{{ student.gender or '—' }}</td>
+                            <td style="padding: 12px 16px; color: #2d3436;">{{ student.department or '—' }}</td>
+                            <td style="padding: 12px 16px; color: #2d3436;">{{ student.course or '—' }}</td>
+                            <td style="padding: 12px 16px; color: #858796;">{{ student.admission_year or '—' }}</td>
+                            <td style="padding: 12px 16px;">
+                                {% set st = student.status|lower if student.status else 'active' %}
+                                {% if st == 'active' %}
+                                <span class="badge badge-success" style="background-color: #1cc88a; color: #fff; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">Active</span>
+                                {% elif st == 'dropout' or st == 'dropped' %}
+                                <span class="badge badge-danger" style="background-color: #e74a3b; color: #fff; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">Dropout</span>
+                                {% elif st == 'graduated' %}
+                                <span class="badge badge-info" style="background-color: #36b9cc; color: #fff; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">Graduated</span>
+                                {% else %}
+                                <span class="badge badge-secondary" style="background-color: #858796; color: #fff; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">{{ student.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 12px 16px; text-align: center;">
+                                <div style="display: inline-flex; align-items: center; gap: 8px;">
+                                    <a href="/students/{{ student.id }}" class="btn btn-sm btn-outline" style="border: 1px solid #4e73df; color: #4e73df; padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; text-decoration: none;" title="View Profile">
+                                        <i class="fas fa-eye"></i> View
+                                    </a>
+                                    <form action="/students/{{ student.id }}/delete" method="POST" style="display: inline; margin: 0;" onsubmit="return confirm('Are you sure you want to delete student {{ student.name }} ({{ student.student_id }})? This action cannot be undone.');">
+                                        <button type="submit" class="btn btn-sm btn-danger" style="padding: 4px 8px; border-radius: 6px; font-size: 0.8rem; border: none; cursor: pointer;" title="Delete Student">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <!-- Friendly Empty State -->
+            <div style="text-align: center; padding: 60px 20px;">
+                <div style="width: 80px; height: 80px; background-color: #f8f9fc; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+                    <i class="fas fa-users-slash" style="font-size: 2.5rem; color: #858796;"></i>
+                </div>
+                <h4 style="color: #2d3436; font-weight: 700; margin-bottom: 8px;">No students found</h4>
+                <p style="color: #858796; max-width: 420px; margin: 0 auto 24px; font-size: 0.95rem;">
+                    {% if search or dept_filter or year_filter %}
+                    No student records match your current filter criteria. Try clearing or adjusting your search filters.
+                    {% else %}
+                    There are no student records currently enrolled in the system. Get started by registering a student.
+                    {% endif %}
+                </p>
+                <div style="display: inline-flex; gap: 12px;">
+                    {% if search or dept_filter or year_filter %}
+                    <a href="{{ url_for('students') }}" class="btn btn-secondary">
+                        <i class="fas fa-sync-alt"></i> Clear Filters
+                    </a>
+                    {% endif %}
+                    <a href="/admission" class="btn btn-primary">
+                        <i class="fas fa-user-plus"></i> Add New Student
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

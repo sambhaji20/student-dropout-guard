@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+libs/
+
+# Nested scratch git repo
+phase1/
+
+# Local app runtime data
+instance/
+uploads/
+models/*
+!models/best_model.joblib
+outputs/
+*.db
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Logs
+*.log
+
+# Project-specific generated files
+*.sqlite3
+
+# Jupyter
+.ipynb_checkpoints/

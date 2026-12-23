@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}Settings — StudentGuard{% endblock %}
+{% block page_title %}Settings{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+
+    <!-- Application Info -->
+    <div class="card">
+        <div class="card-header">
+            <i class="fas fa-info-circle"></i> Application Information
+        </div>
+        <div class="card-body">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div>
+                    <p style="margin-bottom:8px;"><strong>Application:</strong> StudentGuard</p>
+                    <p style="margin-bottom:8px;"><strong>Version:</strong> 1.0.0</p>
+                    <p style="margin-bottom:8px;"><strong>Tagline:</strong> Predict Early. Support Better. Reduce Dropouts.</p>
+                </div>
+                <div>
+                    <p style="margin-bottom:8px;"><strong>Framework:</strong> Flask (Python)</p>
+                    <p style="margin-bottom:8px;"><strong>Database:</strong> SQLite</p>
+                    <p style="margin-bottom:8px;"><strong>ML Library:</strong> Scikit-learn</p>
+                </div>
+            </div>
+            <div class="disclaimer" style="margin-top:16px;">
+                <i class="fas fa-exclamation-circle"></i>
+                {{ dataset_disclaimer }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Database Statistics -->
+    <div class="card" style="margin-top:20px;">
+        <div class="card-header">
+            <i class="fas fa-database"></i> Database Statistics
+        </div>
+        <div class="card-body">
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+                <div class="stat-card" style="border-left-color:var(--primary);">
+                    <div class="stat-icon"><i class="fas fa-users"></i></div>
+                    <div class="stat-value">{{ db_stats.total_students }}</div>
+                    <div class="stat-label">Students in Database</div>
+                </div>
+                <div class="stat-card" style="border-left-color:var(--info);">
+                    <div class="stat-icon"><i class="fas fa-book"></i></div>
+                    <div class="stat-value">{{ db_stats.total_records }}</div>
+                    <div class="stat-label">Academic Records</div>
+                </div>
+                <div class="stat-card" style="border-left-color:var(--warning);">
+                    <div class="stat-icon"><i class="fas fa-chart-bar"></i></div>
+                    <div class="stat-value">{{ db_stats.total_predictions }}</div>
+                    <div class="stat-label">Predictions Made</div>
+                </div>
+            </div>
+            <p style="margin-top:12px;font-size:0.85rem;color:var(--text-muted);">
+                <i class="fas fa-folder"></i> Database path: <code>{{ db_stats.db_path }}</code>
+            </p>
+        </div>
+    </div>
+
+    <!-- Model Information -->
+    <div class="card" style="margin-top:20px;">
+        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+            <span><i class="fas fa-brain"></i> Model Information</span>
+            {% if model_info %}
+            <span class="badge badge-success">Model Trained</span>
+            {% else %}
+            <span class="badge badge-warning">No Model</span>
+            {% endif %}
+        </div>
+        <div class="card-body">
+            {% if model_info %}
+            <table class="data-table">
+                <tbody>
+                    <tr>
+                        <td style="font-weight:600;width:200px;">Algorithm</td>
+                        <td>{{ model_info.algorithm }}</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight:600;">Accuracy</td>
+                        <td>{{ "%.4f"|format(model_info.accuracy) }} ({{ "%.2f"|format(model_info.accuracy * 100) }}%)</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight:600;">Precision</td>
+                        <td>{{ "%.4f"|format(model_info.precision_score) }}</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight:600;">Recall</td>
+                        <td>{{ "%.4f"|format(model_info.recall) }}</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight:600;">F1-Score</td>
+                        <td>{{ "%.4f"|format(model_info.f1) }}</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight:600;">ROC-AUC</td>
+                        <td>{{ "%.4f"|format(model_info.roc_auc) }}</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight:600;">Model Path</td>
+                        <td><code>{{ model_info.model_path }}</code></td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight:600;">Trained At</td>
+                        <td>{{ model_info.trained_at }}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Reset Model -->
+            <div style="margin-top:20px;padding-top:16px;border-top:1px solid #e2e8f0;">
+                <form method="POST" action="{{ url_for('reset_model') }}" onsubmit="return confirm('Are you sure you want to reset the model? This will delete all saved model files and clear model records from the database.');">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash-alt"></i> Reset Model
+                    </button>
+                    <span style="margin-left:8px;font-size:0.85rem;color:var(--text-muted);">
+                        This will delete the saved model and require retraining.
+                    </span>
+                </form>
+            </div>
+
+            {% else %}
+            <div style="text-align:center;padding:32px;color:var(--text-muted);">
+                <i class="fas fa-brain" style="font-size:3rem;opacity:0.3;margin-bottom:12px;display:block;"></i>
+                <p>No machine learning model has been trained yet.</p>
+                <a href="{{ url_for('train') }}" class="btn btn-primary" style="margin-top:12px;">
+                    <i class="fas fa-brain"></i> Train Model
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Dataset Status -->
+    <div class="card" style="margin-top:20px;">
+        <div class="card-header">
+            <i class="fas fa-file-csv"></i> Dataset Status
+        </div>
+        <div class="card-body">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+                <span>Status:</span>
+                {% if dataset_loaded %}
+                <span class="badge badge-success"><i class="fas fa-check-circle"></i> Dataset Available</span>
+                {% else %}
+                <span class="badge badge-warning"><i class="fas fa-exclamation-triangle"></i> Dataset Not Found</span>
+                {% endif %}
+            </div>
+            <p style="font-size:0.85rem;color:var(--text-muted);">
+                <i class="fas fa-folder-open"></i> Expected path: <code>{{ dataset_path }}</code>
+            </p>
+            {% if not dataset_loaded %}
+            <div class="alert alert-warning" style="margin-top:12px;">
+                <i class="fas fa-info-circle"></i>
+                Place the dataset CSV file at the path above to enable ML model training and analysis.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Admin Info -->
+    <div class="card" style="margin-top:20px;">
+        <div class="card-header">
+            <i class="fas fa-user-shield"></i> Admin Configuration
+        </div>
+        <div class="card-body">
+            <p style="margin-bottom:8px;">
+                <strong>Default Credentials:</strong>
+                <code>admin</code> / <code>admin123</code>
+            </p>
+            <div class="alert alert-warning" style="font-size:0.85rem;">
+                <i class="fas fa-exclamation-triangle"></i>
+                <strong>Security Note:</strong> Change the default admin password in a production environment.
+                This demo application uses simple session-based authentication.
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

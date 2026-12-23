@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+
+{% block title %}Class A vs Class B Comparison - StudentGuard{% endblock %}
+{% block page_title %}Class A vs Class B Comparison{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+  <!-- Page Header -->
+  <div class="page-header" style="margin-bottom: 24px;">
+    <h1 style="font-size: 1.6rem; font-weight: 700; color: #2d3436; margin: 0 0 6px 0;">Classification Cohort Analysis: Class A vs Class B</h1>
+    <p style="color: #858796; margin: 0; font-size: 0.95rem;">Exploration of dataset target distributions and machine learning binary classification performance metrics.</p>
+  </div>
+
+  <!-- Mandatory ML Class Designation Banner -->
+  <div class="alert alert-info" role="alert" style="margin-bottom: 24px; padding: 18px 22px; border-radius: 10px; background-color: #ebf8fa; border: 1px solid #bce5eb; color: #155724; border-left: 6px solid #36b9cc; box-shadow: 0 2px 6px rgba(0,0,0,0.04);">
+    <div style="display: flex; align-items: flex-start; gap: 14px;">
+      <i class="fas fa-info-circle" style="font-size: 1.5rem; color: #36b9cc; margin-top: 2px;"></i>
+      <div style="flex: 1;">
+        <h4 style="font-size: 1.05rem; font-weight: 700; color: #0c5460; margin: 0 0 6px 0;">Target Variable Clarification</h4>
+        <p style="margin: 0; font-size: 0.95rem; color: #2d3748; line-height: 1.5;">
+          <strong>In the dataset: Class A represents Dropout students, Class B represents Non-Dropout students.</strong>
+          These are machine learning classification labels, not college sections or departments.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Class Distribution Section -->
+  <div class="section-title" style="margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+    <h2 style="font-size: 1.25rem; font-weight: 700; color: #2d3436; margin: 0;">
+      Cohort Distribution (Total: {{ class_dist.total }} {{ 'Records' if class_dist.is_record_level else 'Students' }}{% if class_dist.is_record_level %}, {{ class_dist.unique_students }} Unique Students{% endif %})
+    </h2>
+    <span class="badge" style="background-color: #e2e8f0; color: #4a5568; padding: 6px 12px; border-radius: 6px; font-weight: 600;">Ground Truth Dataset</span>
+  </div>
+
+  <!-- Side-by-Side Large Cards -->
+  <div class="grid-2" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin-bottom: 24px;">
+    <!-- Class A Card -->
+    <div class="card" style="border: 1px solid #e3e6f0; border-radius: 12px; background: #ffffff; box-shadow: 0 3px 12px rgba(231, 74, 59, 0.08); border-top: 5px solid #e74a3b; padding: 24px;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px;">
+        <div>
+          <span class="badge badge-danger" style="background-color: #e74a3b; color: #ffffff; padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase;">Class A</span>
+          <h3 style="font-size: 1.35rem; font-weight: 700; color: #2d3436; margin: 8px 0 2px 0;">Dropout Cohort</h3>
+        </div>
+        <div style="width: 48px; height: 48px; border-radius: 50%; background-color: #fdf2f2; display: flex; align-items: center; justify-content: center;">
+          <i class="fas fa-user-times" style="font-size: 1.3rem; color: #e74a3b;"></i>
+        </div>
+      </div>
+      <div style="display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px;">
+        <span style="font-size: 2.2rem; font-weight: 800; color: #e74a3b;">{{ class_dist.class_a_count }}</span>
+        <span style="font-size: 1.2rem; font-weight: 600; color: #718096;">({{ class_dist.class_a_pct }}%)</span>
+      </div>
+      <div style="background-color: #f8fafc; border-radius: 8px; padding: 12px 14px; margin-top: 10px;">
+        <p style="margin: 0; font-size: 0.86rem; color: #4a5568; line-height: 1.4;">
+          Students who prematurely discontinued degree completion or did not re-enrol in subsequent academic terms (<code>abandono_hash = 'A'</code>).
+        </p>
+      </div>
+    </div>
+
+    <!-- Class B Card -->
+    <div class="card" style="border: 1px solid #e3e6f0; border-radius: 12px; background: #ffffff; box-shadow: 0 3px 12px rgba(28, 200, 138, 0.08); border-top: 5px solid #1cc88a; padding: 24px;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px;">
+        <div>
+          <span class="badge badge-success" style="background-color: #1cc88a; color: #ffffff; padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase;">Class B</span>
+          <h3 style="font-size: 1.35rem; font-weight: 700; color: #2d3436; margin: 8px 0 2px 0;">Non-Dropout Cohort</h3>
+        </div>
+        <div style="width: 48px; height: 48px; border-radius: 50%; background-color: #e8f8f2; display: flex; align-items: center; justify-content: center;">
+          <i class="fas fa-user-check" style="font-size: 1.3rem; color: #1cc88a;"></i>
+        </div>
+      </div>
+      <div style="display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px;">
+        <span style="font-size: 2.2rem; font-weight: 800; color: #1cc88a;">{{ class_dist.class_b_count }}</span>
+        <span style="font-size: 1.2rem; font-weight: 600; color: #718096;">({{ class_dist.class_b_pct }}%)</span>
+      </div>
+      <div style="background-color: #f8fafc; border-radius: 8px; padding: 12px 14px; margin-top: 10px;">
+        <p style="margin: 0; font-size: 0.86rem; color: #4a5568; line-height: 1.4;">
+          Students who remained actively enrolled, completed program coursework, or graduated successfully (<code>abandono_hash = 'B'</code>).
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Distribution Chart Card -->
+  <div class="card" style="border: 1px solid #e3e6f0; border-radius: 12px; background: #ffffff; box-shadow: 0 2px 10px rgba(0,0,0,0.06); padding: 24px; margin-bottom: 30px;">
+    <div class="card-header" style="padding-bottom: 14px; border-bottom: 1px solid #edf2f7; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between;">
+      <h3 style="font-size: 1.15rem; font-weight: 600; margin: 0; color: #2d3436;">Class Imbalance & Proportion Analysis</h3>
+      <span style="font-size: 0.85rem; color: #858796;">Dataset Ratio</span>
+    </div>
+    <div class="card-body" style="padding: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-around; gap: 24px;">
+      <div class="chart-container" style="position: relative; width: 280px; height: 280px;">
+        <canvas id="classDistChart"></canvas>
+      </div>
+      <div style="max-width: 440px;">
+        <h4 style="font-size: 1rem; font-weight: 600; color: #2d3436; margin-bottom: 10px;">Understanding Class Distribution</h4>
+        <p style="font-size: 0.9rem; color: #4a5568; line-height: 1.5; margin-bottom: 14px;">
+          Student retention datasets commonly reflect imbalance between persistent learners and dropouts. The machine learning pipeline applies stratified sampling to ensure equal class proportions during train/test evaluation.
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background-color: #fdf2f2; border-radius: 6px;">
+            <span style="font-size: 0.88rem; font-weight: 600; color: #e74a3b;">Class A (Dropout)</span>
+            <span style="font-weight: 700; color: #2d3436;">{{ class_dist.class_a_count }} ({{ class_dist.class_a_pct }}%)</span>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background-color: #e8f8f2; border-radius: 6px;">
+            <span style="font-size: 0.88rem; font-weight: 600; color: #1cc88a;">Class B (Non-Dropout)</span>
+            <span style="font-weight: 700; color: #2d3436;">{{ class_dist.class_b_count }} ({{ class_dist.class_b_pct }}%)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Model Metrics & Evaluation Section -->
+  {% if model_metrics %}
+  <div class="section-title" style="margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between;">
+    <div>
+      <h2 style="font-size: 1.25rem; font-weight: 700; color: #2d3436; margin: 0 0 4px 0;">Model Classification Performance</h2>
+      <span style="font-size: 0.88rem; color: #858796;">
+        Active Algorithm: <strong>{{ model_info.algorithm if model_info and model_info.algorithm else 'Trained Classifier' }}</strong>
+      </span>
+    </div>
+    {% if model_info and model_info.trained_at %}
+    <span class="badge" style="background-color: #eaecf4; color: #4a5568; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem;">
+      <i class="far fa-clock" style="margin-right: 4px;"></i> Trained: {{ model_info.trained_at }}
+    </span>
+    {% endif %}
+  </div>
+
+  <div class="grid-2" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px; margin-bottom: 24px;">
+    <!-- Model Performance Card -->
+    <div class="card" style="border: 1px solid #e3e6f0; border-radius: 12px; background: #ffffff; box-shadow: 0 2px 10px rgba(0,0,0,0.06); padding: 24px;">
+      <div class="card-header" style="padding-bottom: 14px; border-bottom: 1px solid #edf2f7; margin-bottom: 18px; display: flex; align-items: center; gap: 8px;">
+        <i class="fas fa-tachometer-alt" style="color: #4e73df;"></i>
+        <h3 style="font-size: 1.15rem; font-weight: 600; margin: 0; color: #2d3436;">Evaluation Metrics</h3>
+      </div>
+      <div class="card-body" style="padding: 0;">
+        <table class="data-table" style="width: 100%; border-collapse: collapse; font-size: 0.95rem;">
+          <tbody>
+            <tr style="border-bottom: 1px solid #edf2f7;">
+              <td style="padding: 12px 6px; font-weight: 600; color: #4a5568;">Accuracy</td>
+              <td style="padding: 12px 6px; text-align: right; font-weight: 700; font-family: monospace; color: #2d3436;">
+                {{ "%.4f"|format(model_metrics.accuracy) }}
+                <span style="color: #858796; font-size: 0.82rem; font-family: sans-serif; margin-left: 6px;">({{ "%.2f"|format(model_metrics.accuracy * 100) }}%)</span>
+              </td>
+            </tr>
+            <tr style="border-bottom: 1px solid #edf2f7;">
+              <td style="padding: 12px 6px; font-weight: 600; color: #4a5568;">Precision</td>
+              <td style="padding: 12px 6px; text-align: right; font-weight: 700; font-family: monospace; color: #2d3436;">
+                {% set prec_val = model_metrics.precision if model_metrics.precision is defined else model_metrics.precision_score %}
+                {{ "%.4f"|format(prec_val) }}
+                <span style="color: #858796; font-size: 0.82rem; font-family: sans-serif; margin-left: 6px;">({{ "%.2f"|format(prec_val * 100) }}%)</span>
+              </td>
+            </tr>
+            <tr style="border-bottom: 1px solid #edf2f7;">
+              <td style="padding: 12px 6px; font-weight: 600; color: #4a5568;">Recall (Sensitivity)</td>
+              <td style="padding: 12px 6px; text-align: right; font-weight: 700; font-family: monospace; color: #2d3436;">
+                {{ "%.4f"|format(model_metrics.recall) }}
+                <span style="color: #858796; font-size: 0.82rem; font-family: sans-serif; margin-left: 6px;">({{ "%.2f"|format(model_metrics.recall * 100) }}%)</span>
+              </td>
+            </tr>
+            <tr style="border-bottom: 1px solid #edf2f7;">
+              <td style="padding: 12px 6px; font-weight: 600; color: #4a5568;">F1-Score</td>
+              <td style="padding: 12px 6px; text-align: right; font-weight: 700; font-family: monospace; color: #2d3436;">
+                {{ "%.4f"|format(model_metrics.f1) }}
+                <span style="color: #858796; font-size: 0.82rem; font-family: sans-serif; margin-left: 6px;">({{ "%.2f"|format(model_metrics.f1 * 100) }}%)</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 12px 6px; font-weight: 600; color: #4a5568;">ROC-AUC</td>
+              <td style="padding: 12px 6px; text-align: right; font-weight: 700; font-family: monospace; color: #2d3436;">
+                {{ "%.4f"|format(model_metrics.roc_auc) }}
+                <span style="color: #858796; font-size: 0.82rem; font-family: sans-serif; margin-left: 6px;">({{ "%.2f"|format(model_metrics.roc_auc * 100) }}%)</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Confusion Matrix Card -->
+    <div class="card" style="border: 1px solid #e3e6f0; border-radius: 12px; background: #ffffff; box-shadow: 0 2px 10px rgba(0,0,0,0.06); padding: 24px;">
+      <div class="card-header" style="padding-bottom: 14px; border-bottom: 1px solid #edf2f7; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <i class="fas fa-th-large" style="color: #4e73df;"></i>
+          <h3 style="font-size: 1.15rem; font-weight: 600; margin: 0; color: #2d3436;">Confusion Matrix (2x2)</h3>
+        </div>
+        <span class="badge" style="background-color: #f8fafc; border: 1px solid #e2e8f0; color: #718096; font-size: 0.75rem;">Validation Cohort</span>
+      </div>
+
+      <div class="card-body" style="padding: 0;">
+        {% if model_metrics.confusion_matrix %}
+        <div style="margin-bottom: 14px; overflow-x: auto;">
+          <table style="width: 100%; border-collapse: separate; border-spacing: 6px; text-align: center; font-size: 0.88rem;">
+            <thead>
+              <tr>
+                <th style="padding: 6px; width: 110px;"></th>
+                <th style="padding: 8px; background-color: #f1f5f9; border-radius: 6px; color: #334155; font-weight: 600;">
+                  Predicted Dropout<br><small style="font-weight: 400; color: #64748b;">(Class A)</small>
+                </th>
+                <th style="padding: 8px; background-color: #f1f5f9; border-radius: 6px; color: #334155; font-weight: 600;">
+                  Predicted Non-Dropout<br><small style="font-weight: 400; color: #64748b;">(Class B)</small>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Row 1: Actual Dropout -->
+              <tr>
+                <th style="padding: 8px; background-color: #f1f5f9; border-radius: 6px; color: #334155; font-weight: 600; text-align: left;">
+                  Actual Dropout<br><small style="font-weight: 400; color: #64748b;">(Class A)</small>
+                </th>
+                <!-- Actual A, Predicted A: Correct Dropout Detection -->
+                <td style="padding: 16px 8px; background-color: #e8f8f2; border: 2px solid #1cc88a; border-radius: 8px;">
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #0e6244;">{{ model_metrics.confusion_matrix[0][0] }}</div>
+                  <div style="font-size: 0.75rem; font-weight: 600; color: #1cc88a; text-transform: uppercase;">Correct Detection</div>
+                </td>
+                <!-- Actual A, Predicted B: Missed Dropout (Error) -->
+                <td style="padding: 16px 8px; background-color: #fff5f5; border: 1px solid #f8b4b4; border-radius: 8px;">
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #9b1c1c;">{{ model_metrics.confusion_matrix[0][1] }}</div>
+                  <div style="font-size: 0.75rem; font-weight: 600; color: #e74a3b; text-transform: uppercase;">Missed Dropout (Error)</div>
+                </td>
+              </tr>
+
+              <!-- Row 2: Actual Non-Dropout -->
+              <tr>
+                <th style="padding: 8px; background-color: #f1f5f9; border-radius: 6px; color: #334155; font-weight: 600; text-align: left;">
+                  Actual Non-Dropout<br><small style="font-weight: 400; color: #64748b;">(Class B)</small>
+                </th>
+                <!-- Actual B, Predicted A: False Alarm (Error) -->
+                <td style="padding: 16px 8px; background-color: #fff5f5; border: 1px solid #f8b4b4; border-radius: 8px;">
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #9b1c1c;">{{ model_metrics.confusion_matrix[1][0] }}</div>
+                  <div style="font-size: 0.75rem; font-weight: 600; color: #e74a3b; text-transform: uppercase;">False Alarm (Error)</div>
+                </td>
+                <!-- Actual B, Predicted B: Correct Non-Dropout Detection -->
+                <td style="padding: 16px 8px; background-color: #e8f8f2; border: 2px solid #1cc88a; border-radius: 8px;">
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #0e6244;">{{ model_metrics.confusion_matrix[1][1] }}</div>
+                  <div style="font-size: 0.75rem; font-weight: 600; color: #1cc88a; text-transform: uppercase;">Correct Detection</div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin: 0; font-size: 0.83rem; color: #718096; line-height: 1.4;">
+          <i class="fas fa-check-circle" style="color: #1cc88a; margin-right: 4px;"></i> Green diagonal cells indicate correct classifications. Red cells indicate misclassifications on held-out test data.
+        </p>
+        {% else %}
+        <p style="color: #858796; font-size: 0.9rem;">Confusion matrix data not available for this model.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <!-- Model Not Trained Alert -->
+  <div class="alert alert-info" role="alert" style="margin-top: 24px; padding: 20px 24px; border-radius: 12px; background-color: #ebf8fa; border: 1px solid #bce5eb; color: #0c5460; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+    <div style="display: flex; align-items: center; gap: 14px;">
+      <i class="fas fa-brain" style="font-size: 1.8rem; color: #36b9cc;"></i>
+      <div>
+        <h4 style="font-size: 1.05rem; font-weight: 700; margin: 0 0 4px 0; color: #0c5460;">No ML Model Metrics Available</h4>
+        <p style="margin: 0; font-size: 0.92rem; color: #4a5568;">Train a model first to see classification performance metrics, ROC-AUC, and the confusion matrix.</p>
+      </div>
+    </div>
+    <a href="{{ url_for('train') }}" class="btn btn-primary" style="background-color: #4e73df; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 8px;">
+      <i class="fas fa-cog"></i> Go to Model Training &rarr;
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Chart Initialization Script -->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const chartCanvas = document.getElementById('classDistChart');
+  if (chartCanvas && typeof Chart !== 'undefined') {
+    new Chart(chartCanvas, {
+      type: 'doughnut',
+      data: {
+        labels: ['Class A (Dropout)', 'Class B (Non-Dropout)'],
+        datasets: [{
+          data: [{{ class_dist.class_a_count }}, {{ class_dist.class_b_count }}],
+          backgroundColor: ['#e74a3b', '#1cc88a'],
+          borderWidth: 2,
+          borderColor: '#ffffff',
+          hoverOffset: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              boxWidth: 14,
+              padding: 16,
+              font: {
+                family: "'Inter', sans-serif",
+                size: 12,
+                weight: '500'
+              }
+            }
+          },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                const total = {{ class_dist.total }};
+                const val = context.raw || 0;
+                const pct = total > 0 ? ((val / total) * 100).toFixed(1) : 0;
+                const unitLabel = '{{ "records" if class_dist.is_record_level else "students" }}';
+                return ` ${context.label}: ${val} ${unitLabel} (${pct}%)`;
+              }
+            }
+          }
+        },
+        cutout: '68%'
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — StudentGuard{% endblock %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Stat Cards Grid -->
+<div class="stat-grid">
+  <!-- Total Students -->
+  <div class="stat-card primary">
+    <div class="stat-info">
+      <span class="stat-label">Total Students</span>
+      <span class="stat-value">{{ stats.total_students if stats and stats.total_students is defined else 0 }}</span>
+    </div>
+    <div class="stat-icon">
+      <i class="fas fa-users"></i>
+    </div>
+  </div>
+
+  <!-- Active Students -->
+  <div class="stat-card success">
+    <div class="stat-info">
+      <span class="stat-label">Active Students</span>
+      <span class="stat-value">{{ stats.active_students if stats and stats.active_students is defined else 0 }}</span>
+    </div>
+    <div class="stat-icon">
+      <i class="fas fa-user-check"></i>
+    </div>
+  </div>
+
+  <!-- Dropout Students -->
+  <div class="stat-card danger">
+    <div class="stat-info">
+      <span class="stat-label">Dropout Students</span>
+      <span class="stat-value">{{ stats.dropout_students if stats and stats.dropout_students is defined else 0 }}</span>
+    </div>
+    <div class="stat-icon">
+      <i class="fas fa-user-times"></i>
+    </div>
+  </div>
+
+  <!-- Dropout Rate -->
+  <div class="stat-card warning">
+    <div class="stat-info">
+      <span class="stat-label">Dropout Rate</span>
+      <span class="stat-value">
+        {% if stats and stats.dropout_rate is defined %}
+          {{ stats.dropout_rate }}{% if '%' not in (stats.dropout_rate|string) %}%{% endif %}
+        {% else %}
+          0.0%
+        {% endif %}
+      </span>
+    </div>
+    <div class="stat-icon">
+      <i class="fas fa-percentage"></i>
+    </div>
+  </div>
+</div>
+
+<!-- Prototype Dataset Disclaimer -->
+<div class="disclaimer">
+  <i class="fas fa-exclamation-triangle"></i>
+  <div>
+    <strong>Dataset Disclaimer:</strong> This application uses a prototype dataset from a Spanish university (hashed/anonymized). It is intended for demonstration purposes only and has NOT been validated for Indian college students or any specific institution.
+  </div>
+</div>
+
+<!-- Charts Section -->
+<div class="grid-2 mb-4">
+  <!-- Department Distribution Bar Chart -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-title">
+        <i class="fas fa-chart-bar text-primary"></i>
+        <span>Department-Wise Enrolment</span>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="chart-container">
+        <canvas id="deptChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Year-wise Trend Line Chart -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-title">
+        <i class="fas fa-chart-line text-primary"></i>
+        <span>Year-Wise Dropout Rate Trend</span>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="chart-container">
+        <canvas id="yearChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Data Tables Section -->
+<div class="grid-2">
+  <!-- Recent Students Table -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-title">
+        <i class="fas fa-user-clock text-primary"></i>
+        <span>Recent Students</span>
+      </div>
+      <a href="{{ url_for('students') }}" class="btn btn-outline-primary btn-sm">
+        View All
+      </a>
+    </div>
+    <div class="card-body" style="padding: 0;">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Student ID</th>
+              <th>Name</th>
+              <th>Department</th>
+              <th>Year</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if recent_students and recent_students|length > 0 %}
+              {% for student in recent_students %}
+                <tr>
+                  <td>
+                    <strong>
+                      {% if student.id is defined %}
+                        <a href="{{ url_for('students') }}/{{ student.id }}">{{ student.student_id }}</a>
+                      {% else %}
+                        {{ student.student_id }}
+                      {% endif %}
+                    </strong>
+                  </td>
+                  <td>{{ student.name }}</td>
+                  <td>{{ student.department if student.department else '—' }}</td>
+                  <td>{{ student.admission_year if student.admission_year else (student.year if student.year else '—') }}</td>
+                  <td>
+                    {% if student.status == 'Active' %}
+                      <span class="badge badge-success">Active</span>
+                    {% elif student.status == 'Dropout' %}
+                      <span class="badge badge-danger">Dropout</span>
+                    {% else %}
+                      <span class="badge badge-info">{{ student.status if student.status else 'Active' }}</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="5" class="text-center text-muted" style="padding: 24px;">
+                  No recent student records available.
+                </td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- High-Risk Students Table -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-title">
+        <i class="fas fa-shield-virus text-danger"></i>
+        <span>High-Risk Students</span>
+      </div>
+      <a href="{{ url_for('predict') }}" class="btn btn-outline-danger btn-sm">
+        New Prediction
+      </a>
+    </div>
+    <div class="card-body" style="padding: 0;">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Student ID</th>
+              <th>Risk Level</th>
+              <th>Dropout Probability</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if high_risk and high_risk|length > 0 %}
+              {% for item in high_risk %}
+                <tr>
+                  <td>
+                    <strong>{{ item.student_id }}</strong>
+                  </td>
+                  <td>
+                    <span class="badge badge-danger">High Risk</span>
+                  </td>
+                  <td>
+                    {% if item.dropout_prob is defined and item.dropout_prob is number %}
+                      {% set prob_pct = item.dropout_prob * 100 if item.dropout_prob <= 1 else item.dropout_prob %}
+                      <strong class="text-danger">{{ "%.1f"|format(prob_pct) }}%</strong>
+                    {% elif item.dropout_probability is defined and item.dropout_probability is number %}
+                      {% set prob_pct = item.dropout_probability * 100 if item.dropout_probability <= 1 else item.dropout_probability %}
+                      <strong class="text-danger">{{ "%.1f"|format(prob_pct) }}%</strong>
+                    {% else %}
+                      <strong class="text-danger">{{ item.dropout_prob if item.dropout_prob is defined else 'High' }}</strong>
+                    {% endif %}
+                  </td>
+                  <td class="text-muted">
+                    {{ item.created_at if item.created_at is defined else (item.date if item.date is defined else '—') }}
+                  </td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="4" class="text-center text-muted" style="padding: 24px;">
+                  No high-risk students flagged at this time.
+                </td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // 1. Department Chart Data
+    const deptData = {{ dept_stats|tojson if dept_stats else '[]' }};
+    if (deptData && deptData.length > 0) {
+      const deptLabels = deptData.map(d => d.department || 'Unknown');
+      const deptCounts = deptData.map(d => Number(d.total || 0));
+      createBarChart('deptChart', deptLabels, deptCounts, 'Total Students', '#4e73df');
+    } else {
+      // Fallback empty view
+      createBarChart('deptChart', ['No Department Data'], [0], 'Students', '#858796');
+    }
+
+    // 2. Year-wise Chart Data
+    const yearData = {{ year_stats|tojson if year_stats else '[]' }};
+    if (yearData && yearData.length > 0) {
+      const yearLabels = yearData.map(y => String(y.year || ''));
+      const yearRates = yearData.map(y => {
+        if (typeof y.rate === 'number') return Number(y.rate.toFixed(1));
+        if (y.rate) return Number(parseFloat(y.rate).toFixed(1));
+        if (y.total && y.total > 0 && typeof y.dropout === 'number') {
+          return Number(((y.dropout / y.total) * 100).toFixed(1));
+        }
+        return 0;
+      });
+      createLineChart('yearChart', yearLabels, yearRates, 'Dropout Rate (%)', '#e74a3b');
+    } else {
+      // Fallback empty view
+      createLineChart('yearChart', ['No Yearly Data'], [0], 'Dropout Rate (%)', '#858796');
+    }
+  });
+</script>
+{% endblock %}

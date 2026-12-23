@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+
+{% block title %}Next Year Forecast - StudentGuard{% endblock %}
+{% block page_title %}Next Year Forecast{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+  <!-- Page Header -->
+  <div class="page-header" style="margin-bottom: 24px;">
+    <h1 style="font-size: 1.6rem; font-weight: 700; color: #2d3436; margin: 0 0 6px 0;">Institutional Temporal Forecasting</h1>
+    <p style="color: #858796; margin: 0; font-size: 0.95rem;">
+      Longitudinal trend projections and year-over-year enrolment forecasting based on historical multi-year records.
+    </p>
+  </div>
+
+  <!-- Disclaimer Card: Always shown -->
+  <div class="disclaimer alert alert-warning" role="alert" style="margin-bottom: 24px; padding: 18px 22px; border-radius: 10px; background-color: #fef9e7; border: 1px solid #fae8a4; border-left: 6px solid #f6c23e; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
+    <div style="display: flex; align-items: flex-start; gap: 14px;">
+      <i class="fas fa-shield-alt" style="font-size: 1.5rem; color: #f6c23e; margin-top: 2px;"></i>
+      <div style="flex: 1;">
+        <h4 style="font-size: 1rem; font-weight: 700; color: #856404; margin: 0 0 4px 0;">Forecasting Reliability Notice</h4>
+        <p style="margin: 0; font-size: 0.92rem; color: #664d03; line-height: 1.5;">
+          {{ disclaimer }}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forecast Projection Section -->
+  <div class="section-title" style="margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between;">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <i class="fas fa-chart-line" style="color: #4e73df; font-size: 1.25rem;"></i>
+      <h2 style="font-size: 1.25rem; font-weight: 700; color: #2d3436; margin: 0;">Next Academic Year Projection</h2>
+    </div>
+    {% if sufficient_data and forecast %}
+      <span class="badge badge-success" style="background-color: #1cc88a; color: #ffffff; padding: 6px 12px; border-radius: 6px; font-weight: 600;">
+        <i class="fas fa-check-circle" style="margin-right: 4px;"></i> Projection Generated
+      </span>
+    {% else %}
+      <span class="badge badge-warning" style="background-color: #f6c23e; color: #333333; padding: 6px 12px; border-radius: 6px; font-weight: 600;">
+        <i class="fas fa-exclamation-triangle" style="margin-right: 4px;"></i> Insufficient Historical Depth
+      </span>
+    {% endif %}
+  </div>
+
+  {% if sufficient_data and forecast %}
+  <!-- Forecast Result Stat Cards -->
+  <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 16px;">
+    <!-- Next Year -->
+    <div class="stat-card" style="background: #ffffff; border-radius: 12px; padding: 22px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); border-left: 5px solid #4e73df; display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <div style="font-size: 0.8rem; font-weight: 700; color: #4e73df; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Projected Year</div>
+        <div style="font-size: 2rem; font-weight: 800; color: #2d3436;">{{ forecast.next_year }}</div>
+        <div style="font-size: 0.8rem; color: #858796; margin-top: 2px;">Upcoming academic term</div>
+      </div>
+      <div style="width: 48px; height: 48px; border-radius: 50%; background-color: #eaecf4; display: flex; align-items: center; justify-content: center;">
+        <i class="fas fa-calendar-alt" style="font-size: 1.3rem; color: #4e73df;"></i>
+      </div>
+    </div>
+
+    <!-- Predicted Total Students -->
+    <div class="stat-card" style="background: #ffffff; border-radius: 12px; padding: 22px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); border-left: 5px solid #36b9cc; display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <div style="font-size: 0.8rem; font-weight: 700; color: #36b9cc; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Predicted Total Enrolment</div>
+        <div style="font-size: 2rem; font-weight: 800; color: #2d3436;">{{ forecast.predicted_total }}</div>
+        <div style="font-size: 0.8rem; color: #858796; margin-top: 2px;">Total anticipated students</div>
+      </div>
+      <div style="width: 48px; height: 48px; border-radius: 50%; background-color: #ebf8fa; display: flex; align-items: center; justify-content: center;">
+        <i class="fas fa-users" style="font-size: 1.3rem; color: #36b9cc;"></i>
+      </div>
+    </div>
+
+    <!-- Predicted Dropouts -->
+    <div class="stat-card" style="background: #ffffff; border-radius: 12px; padding: 22px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); border-left: 5px solid #e74a3b; display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <div style="font-size: 0.8rem; font-weight: 700; color: #e74a3b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Predicted Dropouts</div>
+        <div style="font-size: 2rem; font-weight: 800; color: #e74a3b;">{{ forecast.predicted_dropout }}</div>
+        <div style="font-size: 0.8rem; color: #858796; margin-top: 2px;">Projected attrition count</div>
+      </div>
+      <div style="width: 48px; height: 48px; border-radius: 50%; background-color: #fdf2f2; display: flex; align-items: center; justify-content: center;">
+        <i class="fas fa-user-minus" style="font-size: 1.3rem; color: #e74a3b;"></i>
+      </div>
+    </div>
+
+    <!-- Predicted Dropout Rate -->
+    <div class="stat-card" style="background: #ffffff; border-radius: 12px; padding: 22px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); border-left: 5px solid #f6c23e; display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <div style="font-size: 0.8rem; font-weight: 700; color: #d39e00; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Predicted Dropout Rate</div>
+        <div style="font-size: 2rem; font-weight: 800; color: #d39e00;">{{ "%.2f"|format(forecast.predicted_rate) }}%</div>
+        <div style="font-size: 0.8rem; color: #858796; margin-top: 2px;">Estimated cohort rate</div>
+      </div>
+      <div style="width: 48px; height: 48px; border-radius: 50%; background-color: #fef9e7; display: flex; align-items: center; justify-content: center;">
+        <i class="fas fa-percentage" style="font-size: 1.3rem; color: #f6c23e;"></i>
+      </div>
+    </div>
+  </div>
+
+  <div style="background-color: #f8f9fc; border: 1px solid #e3e6f0; border-radius: 8px; padding: 12px 18px; margin-bottom: 30px;">
+    <p style="margin: 0; font-size: 0.88rem; color: #5a5c69;">
+      <i class="fas fa-info-circle" style="color: #4e73df; margin-right: 6px;"></i>
+      <strong>Note:</strong> This forecast uses simple linear trend projection and should be treated as an estimate only.
+    </p>
+  </div>
+  {% else %}
+  <!-- Insufficient Data Warning -->
+  <div class="alert alert-warning" role="alert" style="margin-bottom: 30px; padding: 20px 24px; border-radius: 12px; background-color: #fff3cd; border: 1px solid #ffeeba; color: #856404; display: flex; align-items: center; gap: 14px;">
+    <i class="fas fa-exclamation-triangle" style="font-size: 1.6rem; color: #e67e22;"></i>
+    <div>
+      <h4 style="font-size: 1.05rem; font-weight: 700; margin: 0 0 4px 0; color: #856404;">Insufficient Historical Data for Reliable Forecasting</h4>
+      <p style="margin: 0; font-size: 0.92rem; color: #6c5404;">
+        At least 3 years of data are needed to calculate statistically valid linear regression trend slopes.
+      </p>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Historical Data Section -->
+  <div class="section-title" style="margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between;">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <i class="fas fa-history" style="color: #4e73df; font-size: 1.25rem;"></i>
+      <h2 style="font-size: 1.25rem; font-weight: 700; color: #2d3436; margin: 0;">Historical Longitudinal Data</h2>
+    </div>
+  </div>
+
+  {% if yearly_stats and yearly_stats|length > 0 %}
+  <!-- Historical Table Card -->
+  <div class="card" style="border: 1px solid #e3e6f0; border-radius: 12px; background: #ffffff; box-shadow: 0 2px 10px rgba(0,0,0,0.06); padding: 24px; margin-bottom: 24px;">
+    <div class="card-header" style="padding-bottom: 14px; border-bottom: 1px solid #edf2f7; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center;">
+      <h3 style="font-size: 1.15rem; font-weight: 600; margin: 0; color: #2d3436;">Year-by-Year Historical Breakdown</h3>
+      <span class="badge" style="background-color: #eaecf4; color: #4a5568; padding: 4px 10px; border-radius: 6px; font-size: 0.8rem;">
+        {{ yearly_stats|length }} Academic Years Recorded
+      </span>
+    </div>
+    <div class="card-body" style="padding: 0;">
+      <div class="table-responsive" style="overflow-x: auto;">
+        <table class="data-table" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.92rem;">
+          <thead>
+            <tr style="background-color: #f8f9fc; border-bottom: 2px solid #e3e6f0;">
+              <th style="padding: 12px 16px; font-weight: 600; color: #4a5568;">Academic Year</th>
+              <th style="padding: 12px 16px; font-weight: 600; color: #4a5568;">Total Students</th>
+              <th style="padding: 12px 16px; font-weight: 600; color: #4a5568;">Dropout Count (Class A)</th>
+              <th style="padding: 12px 16px; font-weight: 600; color: #4a5568;">Non-Dropout Count (Class B)</th>
+              <th style="padding: 12px 16px; font-weight: 600; color: #4a5568;">Dropout Rate %</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in yearly_stats %}
+            <tr style="border-bottom: 1px solid #edf2f7; transition: background-color 0.15s;" onmouseover="this.style.backgroundColor='#f8f9fc'" onmouseout="this.style.backgroundColor='transparent'">
+              <td style="padding: 12px 16px; font-weight: 700; color: #4e73df;">{{ row.year }}</td>
+              <td style="padding: 12px 16px; font-weight: 600; color: #2d3436;">{{ row.total }}</td>
+              <td style="padding: 12px 16px; color: #e74a3b; font-weight: 600;">{{ row.dropout }}</td>
+              <td style="padding: 12px 16px; color: #1cc88a; font-weight: 600;">{{ row.non_dropout }}</td>
+              <td style="padding: 12px 16px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <div style="flex: 1; max-width: 100px; height: 6px; background-color: #eaecf4; border-radius: 3px; overflow: hidden;">
+                    <div style="width: {{ row.rate|round(1) }}%; height: 100%; background-color: {% if row.rate >= 40 %}#e74a3b{% elif row.rate >= 20 %}#f6c23e{% else %}#1cc88a{% endif %}; border-radius: 3px;"></div>
+                  </div>
+                  <span style="font-weight: 700; color: #2d3436;">{{ "%.2f"|format(row.rate) }}%</span>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Historical Charts Grid -->
+  <div class="grid-2" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 24px; margin-bottom: 24px;">
+    <!-- Chart 1: Dropout Rate Trend -->
+    <div class="card" style="border: 1px solid #e3e6f0; border-radius: 12px; background: #ffffff; box-shadow: 0 2px 10px rgba(0,0,0,0.06); padding: 24px;">
+      <div class="card-header" style="padding-bottom: 14px; border-bottom: 1px solid #edf2f7; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="font-size: 1.1rem; font-weight: 600; margin: 0; color: #2d3436;">Dropout Rate Trend (% Over Years)</h3>
+        <i class="fas fa-chart-line" style="color: #4e73df;"></i>
+      </div>
+      <div class="card-body" style="padding: 0;">
+        <div class="chart-container" style="position: relative; height: 280px; width: 100%;">
+          <canvas id="dropoutRateTrendChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart 2: Total vs Dropout Counts Bar Chart -->
+    <div class="card" style="border: 1px solid #e3e6f0; border-radius: 12px; background: #ffffff; box-shadow: 0 2px 10px rgba(0,0,0,0.06); padding: 24px;">
+      <div class="card-header" style="padding-bottom: 14px; border-bottom: 1px solid #edf2f7; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="font-size: 1.1rem; font-weight: 600; margin: 0; color: #2d3436;">Total vs Dropout Volume per Year</h3>
+        <i class="fas fa-chart-bar" style="color: #1cc88a;"></i>
+      </div>
+      <div class="card-body" style="padding: 0;">
+        <div class="chart-container" style="position: relative; height: 280px; width: 100%;">
+          <canvas id="volumeComparisonChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <!-- Empty Historical Data Alert -->
+  <div class="alert alert-info" role="alert" style="padding: 24px; border-radius: 12px; background-color: #ebf8fa; border: 1px solid #bce5eb; color: #0c5460; text-align: center;">
+    <i class="fas fa-database" style="font-size: 2rem; color: #36b9cc; margin-bottom: 10px; display: block;"></i>
+    <h4 style="font-size: 1.1rem; font-weight: 700; margin: 0 0 6px 0; color: #0c5460;">No Historical Data Available</h4>
+    <p style="margin: 0; font-size: 0.95rem; color: #4a5568;">Historical year-wise academic records have not yet been imported or computed from the institution dataset.</p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Visualization Script -->
+{% if yearly_stats and yearly_stats|length > 0 %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  if (typeof Chart === 'undefined') return;
+
+  const years = [{% for item in yearly_stats %}'{{ item.year }}'{% if not loop.last %}, {% endif %}{% endfor %}];
+  const rates = [{% for item in yearly_stats %}{{ "%.2f"|format(item.rate) }}{% if not loop.last %}, {% endif %}{% endfor %}];
+  const totals = [{% for item in yearly_stats %}{{ item.total }}{% if not loop.last %}, {% endif %}{% endfor %}];
+  const dropouts = [{% for item in yearly_stats %}{{ item.dropout }}{% if not loop.last %}, {% endif %}{% endfor %}];
+
+  // 1. Line Chart: Dropout Rate Trend
+  const rateTrendCanvas = document.getElementById('dropoutRateTrendChart');
+  if (rateTrendCanvas) {
+    new Chart(rateTrendCanvas, {
+      type: 'line',
+      data: {
+        labels: years,
+        datasets: [{
+          label: 'Historical Dropout Rate (%)',
+          data: rates,
+          borderColor: '#e74a3b',
+          backgroundColor: 'rgba(231, 74, 59, 0.1)',
+          borderWidth: 3,
+          fill: true,
+          tension: 0.3,
+          pointBackgroundColor: '#e74a3b',
+          pointRadius: 5,
+          pointHoverRadius: 7
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            beginAtZero: true,
+            title: {
+              display: true,
+              text: 'Rate (%)',
+              font: { family: "'Inter', sans-serif", weight: '600' }
+            },
+            ticks: {
+              callback: function(value) { return value + '%'; }
+            }
+          },
+          x: {
+            title: {
+              display: true,
+              text: 'Academic Year',
+              font: { family: "'Inter', sans-serif", weight: '600' }
+            }
+          }
+        },
+        plugins: {
+          legend: { position: 'bottom' },
+          tooltip: {
+            callbacks: {
+              label: function(context) { return ` Dropout Rate: ${context.parsed.y}%`; }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // 2. Bar Chart: Total vs Dropout Counts
+  const volumeCanvas = document.getElementById('volumeComparisonChart');
+  if (volumeCanvas) {
+    new Chart(volumeCanvas, {
+      type: 'bar',
+      data: {
+        labels: years,
+        datasets: [
+          {
+            label: 'Total Enrolled',
+            data: totals,
+            backgroundColor: '#4e73df',
+            borderRadius: 6
+          },
+          {
+            label: 'Dropout Count',
+            data: dropouts,
+            backgroundColor: '#e74a3b',
+            borderRadius: 6
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            beginAtZero: true,
+            title: {
+              display: true,
+              text: 'Student Count',
+              font: { family: "'Inter', sans-serif", weight: '600' }
+            }
+          },
+          x: {
+            title: {
+              display: true,
+              text: 'Academic Year',
+              font: { family: "'Inter', sans-serif", weight: '600' }
+            }
+          }
+        },
+        plugins: {
+          legend: { position: 'bottom' }
+        }
+      }
+    });
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

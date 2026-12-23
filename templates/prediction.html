@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Student Prediction — StudentGuard{% endblock %}
+{% block page_title %}Student Prediction{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+
+    {% if not model_ready %}
+    <!-- No Model Warning -->
+    <div class="alert alert-warning" style="display:flex;align-items:center;gap:12px;">
+        <i class="fas fa-exclamation-triangle" style="font-size:1.5rem;"></i>
+        <div>
+            <strong>No Trained Model Found</strong><br>
+            Please train a machine learning model before making predictions.
+            <a href="{{ url_for('train') }}" class="btn btn-primary btn-sm" style="margin-left:12px;">
+                <i class="fas fa-brain"></i> Go to Train Model
+            </a>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- Prediction Form -->
+    <div class="card">
+        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+            <span><i class="fas fa-chart-line"></i> Individual Student Prediction</span>
+            <span class="badge badge-success">Model Ready</span>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('predict') }}">
+
+                <!-- Student ID (optional, for reference) -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="student_id"><i class="fas fa-id-card"></i> Student ID (optional)</label>
+                        <input type="text" id="student_id" name="student_id" placeholder="e.g. STU001"
+                               class="form-control">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="student_name"><i class="fas fa-user"></i> Student Name (optional)</label>
+                        <input type="text" id="student_name" name="student_name" placeholder="e.g. John Doe"
+                               class="form-control">
+                    </div>
+                </div>
+
+                <div class="alert alert-info" style="font-size:0.85rem;">
+                    <i class="fas fa-info-circle"></i>
+                    Enter feature values based on the trained model. Use <strong>0</strong> for unknown values.
+                    Feature names correspond to the columns used during model training.
+                </div>
+
+                <!-- Dynamic Feature Inputs -->
+                <h3 style="font-size:1rem;font-weight:600;margin:20px 0 12px;color:var(--text-dark);">
+                    Model Features ({{ features|length }} features)
+                </h3>
+
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+                    {% for feature in features %}
+                    <div class="form-group" style="margin-bottom:4px;">
+                        <label for="feat_{{ feature }}" style="font-size:0.78rem;color:var(--text-muted);margin-bottom:2px;">
+                            {{ feature.replace('_', ' ').title() }}
+                        </label>
+                        <input type="number" step="any" id="feat_{{ feature }}" name="{{ feature }}"
+                               value="0" class="form-control" style="padding:8px 10px;font-size:0.85rem;">
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div style="margin-top:24px;text-align:center;">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-magic"></i> Predict Dropout Risk
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Feature Explanation -->
+    <div class="card" style="margin-top:20px;">
+        <div class="card-header">
+            <i class="fas fa-question-circle"></i> About the Features
+        </div>
+        <div class="card-body" style="font-size:0.9rem;color:var(--text-muted);">
+            <p>The features above are derived from the training dataset and represent various student metrics such as:</p>
+            <ul style="columns:2;column-gap:24px;">
+                <li><strong>Credits enrolled/completed</strong> — Academic load and progress</li>
+                <li><strong>Rendimiento (performance)</strong> — Semester-wise academic performance ratios</li>
+                <li><strong>Platform events/visits</strong> — Online learning engagement</li>
+                <li><strong>WiFi days</strong> — Campus presence indicators</li>
+                <li><strong>Assignment/test submissions</strong> — Coursework engagement</li>
+                <li><strong>Admission year, course level</strong> — Demographic information</li>
+            </ul>
+            <div class="disclaimer" style="margin-top:12px;">
+                <i class="fas fa-exclamation-circle"></i>
+                {{ dataset_disclaimer }}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

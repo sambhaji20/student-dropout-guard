@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}StudentGuard{% endblock %}</title>
+
+  <!-- Google Fonts Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Application Stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <a href="{{ url_for('dashboard') }}">
+        <div class="brand-title">
+          <i class="fas fa-shield-alt"></i>
+          <span>StudentGuard</span>
+        </div>
+        <div class="brand-tagline">Predict Early. Support Better.</div>
+      </a>
+    </div>
+
+    <ul class="sidebar-nav">
+      <li>
+        <a href="{{ url_for('dashboard') }}" class="nav-item {% if request.path == '/dashboard' or request.path == '/' %}active{% endif %}">
+          <i class="fas fa-tachometer-alt"></i>
+          <span>Dashboard</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('admission') }}" class="nav-item {% if request.path.startswith('/admission') %}active{% endif %}">
+          <i class="fas fa-user-plus"></i>
+          <span>Admission &amp; Data</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('students') }}" class="nav-item {% if request.path.startswith('/students') %}active{% endif %}">
+          <i class="fas fa-users"></i>
+          <span>Student Management</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('train') }}" class="nav-item {% if request.path.startswith('/train') %}active{% endif %}">
+          <i class="fas fa-brain"></i>
+          <span>Train ML Model</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('predict') }}" class="nav-item {% if request.path == '/predict' %}active{% endif %}">
+          <i class="fas fa-chart-line"></i>
+          <span>Student Prediction</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('bulk_predict') }}" class="nav-item {% if request.path.startswith('/bulk-predict') %}active{% endif %}">
+          <i class="fas fa-upload"></i>
+          <span>Bulk Prediction</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('reports') }}" class="nav-item {% if request.path.startswith('/reports') %}active{% endif %}">
+          <i class="fas fa-file-alt"></i>
+          <span>Reports &amp; Analytics</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('comparison') }}" class="nav-item {% if request.path.startswith('/comparison') %}active{% endif %}">
+          <i class="fas fa-balance-scale"></i>
+          <span>Class A vs B</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('forecast') }}" class="nav-item {% if request.path.startswith('/forecast') %}active{% endif %}">
+          <i class="fas fa-calendar-alt"></i>
+          <span>Next Year Forecast</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('settings') }}" class="nav-item {% if request.path.startswith('/settings') %}active{% endif %}">
+          <i class="fas fa-cog"></i>
+          <span>Settings</span>
+        </a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle Sidebar">
+        <i class="fas fa-bars"></i>
+      </button>
+      <h1 class="topbar-title">{% block page_title %}Dashboard{% endblock %}</h1>
+    </div>
+    <div class="topbar-right">
+      <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-sm">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Logout</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="content-area">
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-container">
+          {% for category, message in messages %}
+            {% set cat = 'danger' if category in ['error', 'danger'] else (category if category in ['success', 'warning', 'info'] else 'info') %}
+            <div class="alert alert-{{ cat }}">
+              <i class="fas {% if cat == 'success' %}fa-check-circle{% elif cat == 'danger' %}fa-exclamation-circle{% elif cat == 'warning' %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %}"></i>
+              <div>{{ message }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Page Content -->
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Scripts -->
+  <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+  <script>
+    // Responsive sidebar toggle
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebar = document.getElementById('sidebar');
+    if (sidebarToggle && sidebar) {
+      sidebarToggle.addEventListener('click', function () {
+        sidebar.classList.toggle('open');
+      });
+    }
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
