@@ -69,13 +69,21 @@ DATASET_PATH = os.environ.get(
     else r'c:\Users\asus\Downloads\dataset_2021_hash\dataset_2021_hash.csv',
 )
 
-UPLOADS_DIR = os.path.join(BASE_DIR, 'uploads')
+IS_VERCEL = bool(os.environ.get('VERCEL'))
 MODELS_DIR = os.path.join(BASE_DIR, 'models')
-OUTPUTS_DIR = os.path.join(BASE_DIR, 'outputs')
-INSTANCE_DIR = os.path.join(BASE_DIR, 'instance')
+if IS_VERCEL:
+    UPLOADS_DIR = '/tmp/uploads'
+    OUTPUTS_DIR = '/tmp/outputs'
+    INSTANCE_DIR = '/tmp'
+else:
+    UPLOADS_DIR = os.path.join(BASE_DIR, 'uploads')
+    OUTPUTS_DIR = os.path.join(BASE_DIR, 'outputs')
+    INSTANCE_DIR = os.path.join(BASE_DIR, 'instance')
 
-for directory in [UPLOADS_DIR, MODELS_DIR, OUTPUTS_DIR, INSTANCE_DIR]:
+for directory in [UPLOADS_DIR, OUTPUTS_DIR, INSTANCE_DIR]:
     os.makedirs(directory, exist_ok=True)
+if not IS_VERCEL:
+    os.makedirs(MODELS_DIR, exist_ok=True)
 
 # Initialize database schema and default admin
 init_db(app)

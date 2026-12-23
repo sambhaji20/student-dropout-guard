@@ -5,7 +5,10 @@ from datetime import datetime
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask import g
 
-DATABASE = os.path.join('instance', 'studentguard.db')
+if os.environ.get('VERCEL'):
+    DATABASE = os.path.join('/tmp', 'studentguard.db')
+else:
+    DATABASE = os.path.join('instance', 'studentguard.db')
 
 
 def get_db():
