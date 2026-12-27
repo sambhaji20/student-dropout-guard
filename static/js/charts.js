@@ -1,66 +1,84 @@
 /**
- * StudentGuard Chart.js Helper Functions
+ * StudentGuard Chart.js Helper Functions — Black & Orange Glass Theme
  */
 
-// Default Color Palette
-const defaultPalette = [
-  '#4e73df',
-  '#1cc88a',
-  '#36b9cc',
-  '#f6c23e',
-  '#e74a3b',
-  '#858796',
-  '#5a5c69',
-  '#2e59d9',
-  '#17a673',
-  '#2c9faf'
+const sgPalette = [
+  '#F97316', // Signature Orange
+  '#52525B', // Neutral Zinc
+  '#FB923C', // Soft Orange
+  '#3F3F46', // Deep Slate
+  '#EA580C', // Burnt Orange
+  '#A1A1AA', // Light Neutral
+  '#FDBA74', // Peach Accent
+  '#27272A'
 ];
 
-// Set Chart.js defaults
+const sgChartColors = {
+  orange: '#F97316',
+  orangeLight: '#FB923C',
+  orangeDeep: '#EA580C',
+  danger: '#F87171',
+  success: '#34D399',
+  warning: '#FBBF24',
+  neutral: 'rgba(245, 245, 247, 0.56)',
+  neutralDim: 'rgba(245, 245, 247, 0.32)',
+  grid: 'rgba(255, 255, 255, 0.06)',
+  tooltipBg: 'rgba(12, 12, 15, 0.94)',
+  tooltipBorder: 'rgba(249, 115, 22, 0.35)'
+};
+
 if (typeof Chart !== 'undefined') {
-  Chart.defaults.font.family = "'Inter', sans-serif";
-  Chart.defaults.font.size = 13;
-  Chart.defaults.color = '#5a5c69';
+  Chart.defaults.font.family = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
+  Chart.defaults.font.size = 12;
+  Chart.defaults.color = sgChartColors.neutral;
+  Chart.defaults.borderColor = sgChartColors.grid;
   Chart.defaults.plugins.legend.position = 'bottom';
   Chart.defaults.plugins.legend.labels.usePointStyle = true;
-  Chart.defaults.plugins.legend.labels.padding = 16;
-  Chart.defaults.plugins.tooltip.backgroundColor = '#1a1f36';
-  Chart.defaults.plugins.tooltip.titleColor = '#ffffff';
-  Chart.defaults.plugins.tooltip.bodyColor = '#ffffff';
-  Chart.defaults.plugins.tooltip.padding = 10;
-  Chart.defaults.plugins.tooltip.cornerRadius = 6;
+  Chart.defaults.plugins.legend.labels.boxWidth = 8;
+  Chart.defaults.plugins.legend.labels.padding = 18;
+  Chart.defaults.plugins.legend.labels.color = 'rgba(245, 245, 247, 0.74)';
+  Chart.defaults.plugins.tooltip.backgroundColor = sgChartColors.tooltipBg;
+  Chart.defaults.plugins.tooltip.borderColor = sgChartColors.tooltipBorder;
+  Chart.defaults.plugins.tooltip.borderWidth = 1;
+  Chart.defaults.plugins.tooltip.titleColor = '#F5F5F7';
+  Chart.defaults.plugins.tooltip.bodyColor = 'rgba(245, 245, 247, 0.84)';
+  Chart.defaults.plugins.tooltip.padding = 12;
+  Chart.defaults.plugins.tooltip.cornerRadius = 12;
+  Chart.defaults.plugins.tooltip.displayColors = true;
+  Chart.defaults.plugins.tooltip.boxPadding = 5;
+  Chart.defaults.animation = {
+    duration: 950,
+    easing: 'easeOutQuart'
+  };
 }
 
-/**
- * Destroy existing chart instance on canvas if present
- * @param {string|HTMLCanvasElement} canvasId
- * @returns {HTMLCanvasElement|null}
- */
 function getCanvasAndDestroyExisting(canvasId) {
   const canvas = typeof canvasId === 'string' ? document.getElementById(canvasId) : canvasId;
-  if (!canvas) {
-    console.warn(`Canvas with id "${canvasId}" not found.`);
-    return null;
-  }
+  if (!canvas) return null;
   const existingChart = Chart.getChart(canvas);
-  if (existingChart) {
-    existingChart.destroy();
-  }
+  if (existingChart) existingChart.destroy();
   return canvas;
 }
 
+function makeVerticalGradient(canvas, topColor, bottomColor) {
+  const ctx = canvas.getContext('2d');
+  const gradient = ctx.createLinearGradient(0, 0, 0, 290);
+  gradient.addColorStop(0, topColor);
+  gradient.addColorStop(1, bottomColor);
+  return gradient;
+}
+
 /**
- * Create a stylized Bar Chart
- * @param {string} canvasId
- * @param {Array<string>} labels
- * @param {Array<number>} data
- * @param {string} label
- * @param {string} color
- * @returns {Chart|null}
+ * Stylized Bar Chart (Orange Glass)
  */
-function createBarChart(canvasId, labels, data, label = 'Count', color = '#4e73df') {
+function createBarChart(canvasId, labels, data, label = 'Count', color = '#F97316') {
   const canvas = getCanvasAndDestroyExisting(canvasId);
   if (!canvas) return null;
+
+  const isNeutral = color === '#858796' || color === '#52525B';
+  const fill = isNeutral
+    ? 'rgba(255, 255, 255, 0.14)'
+    : makeVerticalGradient(canvas, 'rgba(251, 146, 60, 0.92)', 'rgba(234, 88, 12, 0.42)');
 
   return new Chart(canvas, {
     type: 'bar',
@@ -69,41 +87,38 @@ function createBarChart(canvasId, labels, data, label = 'Count', color = '#4e73d
       datasets: [{
         label: label,
         data: data || [],
-        backgroundColor: color,
-        hoverBackgroundColor: color,
-        borderRadius: 6,
-        maxBarThickness: 45
+        backgroundColor: fill,
+        hoverBackgroundColor: isNeutral ? 'rgba(255,255,255,0.22)' : '#FB923C',
+        borderColor: isNeutral ? 'rgba(255,255,255,0.18)' : 'rgba(251, 146, 60, 0.6)',
+        borderWidth: 1,
+        borderRadius: 10,
+        borderSkipped: false,
+        maxBarThickness: 42
       }]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        legend: {
-          display: Boolean(label)
-        },
-        tooltip: {
-          displayColors: false
-        }
+        legend: { display: Boolean(label) },
+        tooltip: { displayColors: false }
       },
       scales: {
         x: {
-          grid: {
-            display: false,
-            drawBorder: false
-          },
+          grid: { display: false },
+          border: { display: false },
           ticks: {
-            maxRotation: 45,
+            color: sgChartColors.neutral,
+            maxRotation: 35,
             minRotation: 0
           }
         },
         y: {
           beginAtZero: true,
-          grid: {
-            color: '#eaecf4',
-            drawBorder: false
-          },
+          grid: { color: sgChartColors.grid },
+          border: { display: false },
           ticks: {
+            color: sgChartColors.neutralDim,
             precision: 0
           }
         }
@@ -113,14 +128,9 @@ function createBarChart(canvasId, labels, data, label = 'Count', color = '#4e73d
 }
 
 /**
- * Create a stylized Doughnut Chart
- * @param {string} canvasId
- * @param {Array<string>} labels
- * @param {Array<number>} data
- * @param {Array<string>} colors
- * @returns {Chart|null}
+ * Stylized Doughnut Chart
  */
-function createDoughnutChart(canvasId, labels, data, colors = defaultPalette) {
+function createDoughnutChart(canvasId, labels, data, colors = sgPalette) {
   const canvas = getCanvasAndDestroyExisting(canvasId);
   if (!canvas) return null;
 
@@ -131,21 +141,19 @@ function createDoughnutChart(canvasId, labels, data, colors = defaultPalette) {
       datasets: [{
         data: data || [],
         backgroundColor: colors,
-        hoverOffset: 4,
+        hoverOffset: 6,
         borderWidth: 2,
-        borderColor: '#ffffff'
+        borderColor: '#0b0b0e'
       }]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      cutout: '70%',
+      cutout: '72%',
       plugins: {
         legend: {
           position: 'bottom',
-          labels: {
-            padding: 16
-          }
+          labels: { padding: 18 }
         }
       }
     }
@@ -153,17 +161,15 @@ function createDoughnutChart(canvasId, labels, data, colors = defaultPalette) {
 }
 
 /**
- * Create a stylized Line Chart
- * @param {string} canvasId
- * @param {Array<string>} labels
- * @param {Array<number>} data
- * @param {string} label
- * @param {string} color
- * @returns {Chart|null}
+ * Stylized Line Chart (Orange Ambient Fill)
  */
-function createLineChart(canvasId, labels, data, label = 'Trend', color = '#4e73df') {
+function createLineChart(canvasId, labels, data, label = 'Trend', color = '#F97316') {
   const canvas = getCanvasAndDestroyExisting(canvasId);
   if (!canvas) return null;
+
+  const isDanger = color === '#e74a3b' || color === '#F87171';
+  const stroke = isDanger ? '#F97316' : color;
+  const fill = makeVerticalGradient(canvas, 'rgba(249, 115, 22, 0.28)', 'rgba(249, 115, 22, 0.00)');
 
   return new Chart(canvas, {
     type: 'line',
@@ -172,38 +178,37 @@ function createLineChart(canvasId, labels, data, label = 'Trend', color = '#4e73
       datasets: [{
         label: label,
         data: data || [],
-        borderColor: color,
-        backgroundColor: 'rgba(78, 115, 223, 0.08)',
+        borderColor: stroke,
+        backgroundColor: fill,
+        borderWidth: 2.5,
         fill: true,
-        tension: 0.35,
-        pointBackgroundColor: color,
-        pointBorderColor: '#ffffff',
+        tension: 0.4,
+        pointBackgroundColor: '#09090b',
+        pointBorderColor: stroke,
         pointBorderWidth: 2,
         pointRadius: 4,
-        pointHoverRadius: 6
+        pointHoverRadius: 6,
+        pointHoverBackgroundColor: stroke,
+        pointHoverBorderColor: '#F5F5F7'
       }]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        legend: {
-          display: Boolean(label)
-        }
+        legend: { display: Boolean(label) }
       },
       scales: {
         x: {
-          grid: {
-            display: false,
-            drawBorder: false
-          }
+          grid: { display: false },
+          border: { display: false },
+          ticks: { color: sgChartColors.neutral }
         },
         y: {
           beginAtZero: true,
-          grid: {
-            color: '#eaecf4',
-            drawBorder: false
-          }
+          grid: { color: sgChartColors.grid },
+          border: { display: false },
+          ticks: { color: sgChartColors.neutralDim }
         }
       }
     }
@@ -211,11 +216,7 @@ function createLineChart(canvasId, labels, data, label = 'Trend', color = '#4e73
 }
 
 /**
- * Create a stylized Multi-Bar Chart
- * @param {string} canvasId
- * @param {Array<string>} labels
- * @param {Array<Object>} datasets
- * @returns {Chart|null}
+ * Stylized Multi-Bar Chart
  */
 function createMultiBarChart(canvasId, labels, datasets) {
   const canvas = getCanvasAndDestroyExisting(canvasId);
@@ -224,9 +225,9 @@ function createMultiBarChart(canvasId, labels, datasets) {
   const styledDatasets = (datasets || []).map((ds, idx) => ({
     label: ds.label || `Dataset ${idx + 1}`,
     data: ds.data || [],
-    backgroundColor: ds.backgroundColor || defaultPalette[idx % defaultPalette.length],
-    borderRadius: 6,
-    maxBarThickness: 35
+    backgroundColor: ds.backgroundColor || sgPalette[idx % sgPalette.length],
+    borderRadius: 8,
+    maxBarThickness: 34
   }));
 
   return new Chart(canvas, {
@@ -238,27 +239,18 @@ function createMultiBarChart(canvasId, labels, datasets) {
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      plugins: {
-        legend: {
-          position: 'bottom'
-        }
-      },
+      plugins: { legend: { position: 'bottom' } },
       scales: {
         x: {
-          grid: {
-            display: false,
-            drawBorder: false
-          }
+          grid: { display: false },
+          border: { display: false },
+          ticks: { color: sgChartColors.neutral }
         },
         y: {
           beginAtZero: true,
-          grid: {
-            color: '#eaecf4',
-            drawBorder: false
-          },
-          ticks: {
-            precision: 0
-          }
+          grid: { color: sgChartColors.grid },
+          border: { display: false },
+          ticks: { color: sgChartColors.neutralDim, precision: 0 }
         }
       }
     }
@@ -266,14 +258,9 @@ function createMultiBarChart(canvasId, labels, datasets) {
 }
 
 /**
- * Create a stylized Pie Chart
- * @param {string} canvasId
- * @param {Array<string>} labels
- * @param {Array<number>} data
- * @param {Array<string>} colors
- * @returns {Chart|null}
+ * Stylized Pie Chart
  */
-function createPieChart(canvasId, labels, data, colors = defaultPalette) {
+function createPieChart(canvasId, labels, data, colors = sgPalette) {
   const canvas = getCanvasAndDestroyExisting(canvasId);
   if (!canvas) return null;
 
@@ -285,18 +272,14 @@ function createPieChart(canvasId, labels, data, colors = defaultPalette) {
         data: data || [],
         backgroundColor: colors,
         borderWidth: 2,
-        borderColor: '#ffffff',
-        hoverOffset: 4
+        borderColor: '#0b0b0e',
+        hoverOffset: 5
       }]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      plugins: {
-        legend: {
-          position: 'bottom'
-        }
-      }
+      plugins: { legend: { position: 'bottom' } }
     }
   });
 }

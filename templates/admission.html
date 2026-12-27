@@ -5,49 +5,34 @@
 {% block page_title %}Admission &amp; Data Management{% endblock %}
 
 {% block content %}
-<div class="admission-container">
+<div class="content-wrapper">
   <!-- Card 1: Student Admission Form -->
-  <div class="card mb-4">
+  <div class="card mb-3">
     <div class="card-header">
       <div class="card-header-title">
-        <i class="fas fa-user-plus text-primary"></i>
+        <i data-lucide="user-plus"></i>
         <span>New Student Admission</span>
       </div>
-      <span class="text-muted" style="font-size: 0.85rem;">All fields marked * are required</span>
+      <span class="text-muted" style="font-size: 0.8rem;">Fields marked <span class="text-accent">*</span> are required</span>
     </div>
     <div class="card-body">
       <form action="{{ url_for('admission') }}" method="POST">
         <div class="grid-2">
-          <!-- Student ID -->
           <div class="form-group">
             <label for="student_id">
-              Student ID <span class="text-danger">*</span>
+              Student ID <span class="text-accent">*</span>
             </label>
-            <input
-              type="text"
-              id="student_id"
-              name="student_id"
-              placeholder="e.g. STU2024001"
-              required
-            >
+            <input type="text" id="student_id" name="student_id" placeholder="e.g. STU2024001" required>
             <small class="form-text">Unique identification code or roll number</small>
           </div>
 
-          <!-- Full Name -->
           <div class="form-group">
             <label for="name">
-              Full Name <span class="text-danger">*</span>
+              Full Name <span class="text-accent">*</span>
             </label>
-            <input
-              type="text"
-              id="name"
-              name="name"
-              placeholder="e.g. Alex Johnson"
-              required
-            >
+            <input type="text" id="name" name="name" placeholder="e.g. Alex Johnson" required>
           </div>
 
-          <!-- Gender -->
           <div class="form-group">
             <label for="gender">Gender</label>
             <select id="gender" name="gender">
@@ -58,17 +43,11 @@
             </select>
           </div>
 
-          <!-- Date of Birth -->
           <div class="form-group">
             <label for="dob">Date of Birth</label>
-            <input
-              type="date"
-              id="dob"
-              name="dob"
-            >
+            <input type="date" id="dob" name="dob">
           </div>
 
-          <!-- Department -->
           <div class="form-group">
             <label for="department">Department</label>
             <select id="department" name="department">
@@ -90,7 +69,6 @@
             </select>
           </div>
 
-          <!-- Course -->
           <div class="form-group">
             <label for="course">Course / Degree</label>
             <select id="course" name="course">
@@ -114,20 +92,11 @@
             </select>
           </div>
 
-          <!-- Admission Year -->
           <div class="form-group">
             <label for="admission_year">Admission Year</label>
-            <input
-              type="number"
-              id="admission_year"
-              name="admission_year"
-              min="2000"
-              max="2035"
-              value="2024"
-            >
+            <input type="number" id="admission_year" name="admission_year" min="2000" max="2035" value="2024">
           </div>
 
-          <!-- Semester -->
           <div class="form-group">
             <label for="semester">Current Semester</label>
             <select id="semester" name="semester">
@@ -142,32 +111,20 @@
             </select>
           </div>
 
-          <!-- Email -->
           <div class="form-group">
             <label for="email">Email Address</label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              placeholder="student@university.edu"
-            >
+            <input type="email" id="email" name="email" placeholder="student@university.edu">
           </div>
 
-          <!-- Phone Number -->
           <div class="form-group">
             <label for="phone">Phone Number</label>
-            <input
-              type="tel"
-              id="phone"
-              name="phone"
-              placeholder="+1 555-0199"
-            >
+            <input type="tel" id="phone" name="phone" placeholder="+1 555-0199">
           </div>
         </div>
 
-        <div class="mt-3">
+        <div class="mt-2">
           <button type="submit" class="btn btn-primary btn-lg">
-            <i class="fas fa-check-circle"></i>
+            <i data-lucide="check-circle-2"></i>
             <span>Register Student</span>
           </button>
         </div>
@@ -176,44 +133,41 @@
   </div>
 
   <!-- Card 2: Bulk Import Data -->
-  <div class="card">
+  <div class="card mb-0">
     <div class="card-header">
       <div class="card-header-title">
-        <i class="fas fa-file-import text-success"></i>
+        <i data-lucide="file-spreadsheet"></i>
         <span>Import Student Records (CSV / Excel)</span>
       </div>
+      <span class="badge badge-info">CSV / XLSX</span>
     </div>
     <div class="card-body">
       <form action="{{ url_for('admission_import') }}" method="POST" enctype="multipart/form-data">
         <div class="form-group">
-          <label for="file">
-            Choose CSV or Excel Spreadsheet (.csv, .xlsx)
-          </label>
-          <input
-            type="file"
-            id="file"
-            name="file"
-            accept=".csv, .xlsx, .xls, .xlsm"
-            required
-          >
-          <small class="form-text">Maximum file size: 10MB.</small>
-        </div>
-
-        <!-- Column Specifications Note -->
-        <div class="alert alert-info mt-3" style="display: block;">
-          <div style="font-weight: 600; margin-bottom: 6px;">
-            <i class="fas fa-info-circle"></i> Expected Spreadsheet Columns
-          </div>
-          <div style="font-size: 0.88rem; line-height: 1.6;">
-            Your file should include headers matching these field names:
-            <br>
-            <code>student_id</code>, <code>name</code>, <code>gender</code>, <code>dob</code>, <code>department</code>, <code>course</code>, <code>admission_year</code>, <code>semester</code>, <code>email</code>, <code>phone</code>
+          <label for="file">Choose CSV or Excel Spreadsheet (.csv, .xlsx)</label>
+          <div class="upload-zone">
+            <div class="upload-zone-icon">
+              <i data-lucide="upload-cloud" class="icon-lg"></i>
+            </div>
+            <input type="file" id="file" name="file" accept=".csv, .xlsx, .xls, .xlsm" required style="max-width: 380px; margin: 0 auto 10px; display: block;">
+            <small class="form-text">Supports .csv, .xlsx, .xls, .xlsm — maximum file size 10MB.</small>
           </div>
         </div>
 
-        <div class="mt-3">
-          <button type="submit" class="btn btn-success">
-            <i class="fas fa-cloud-upload-alt"></i>
+        <div class="alert alert-info mt-2">
+          <i data-lucide="info"></i>
+          <div>
+            <div style="font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">Expected Spreadsheet Columns</div>
+            <div style="font-size: 0.85rem; line-height: 1.8;">
+              Your file should include headers matching these field names:<br>
+              <code>student_id</code> <code>name</code> <code>gender</code> <code>dob</code> <code>department</code> <code>course</code> <code>admission_year</code> <code>semester</code> <code>email</code> <code>phone</code>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-2">
+          <button type="submit" class="btn btn-primary">
+            <i data-lucide="upload"></i>
             <span>Upload and Import Data</span>
           </button>
         </div>

@@ -1,72 +1,74 @@
 {% extends "base.html" %}
 
-{% block title %}Bulk Prediction - StudentGuard{% endblock %}
+{% block title %}Bulk Prediction — StudentGuard{% endblock %}
 {% block page_title %}Bulk Prediction{% endblock %}
 
 {% block content %}
 <div class="content-wrapper">
-  <!-- Page Header -->
-  <div class="page-header" style="margin-bottom: 24px;">
-    <h1 style="font-size: 1.6rem; font-weight: 700; color: #2d3436; margin: 0 0 6px 0;">Bulk Student Risk Prediction</h1>
-    <p style="color: #858796; margin: 0; font-size: 0.95rem;">Upload a cohort CSV dataset to evaluate dropout risk across multiple students simultaneously using the trained model.</p>
+  <div class="page-header">
+    <div>
+      <h1>Bulk Student Risk Prediction</h1>
+      <p>Upload a cohort CSV or Excel dataset to evaluate dropout risk across multiple students simultaneously.</p>
+    </div>
   </div>
 
   <!-- Error Alerts -->
   {% if errors %}
-  <div class="alert alert-danger" role="alert" style="margin-bottom: 24px; padding: 16px 20px; border-radius: 8px; background-color: #fdf2f2; border: 1px solid #f8b4b4; color: #9b1c1c;">
-    <div style="display: flex; align-items: flex-start; gap: 12px;">
-      <i class="fas fa-exclamation-circle" style="font-size: 1.25rem; margin-top: 2px;"></i>
-      <div style="flex: 1;">
-        <h4 style="font-size: 1rem; font-weight: 600; margin: 0 0 8px 0; color: #9b1c1c;">Please correct the following errors:</h4>
-        <ul style="margin: 0; padding-left: 20px; line-height: 1.5;">
-          {% for error in errors %}
-            <li>{{ error }}</li>
-          {% endfor %}
-        </ul>
-      </div>
+  <div class="alert alert-danger" role="alert">
+    <i data-lucide="alert-circle" class="icon-lg"></i>
+    <div>
+      <strong style="color: #FECACA; display: block; margin-bottom: 6px;">Please correct the following errors:</strong>
+      <ul style="margin: 0; padding-left: 18px; line-height: 1.6;">
+        {% for error in errors %}
+        <li>{{ error }}</li>
+        {% endfor %}
+      </ul>
     </div>
   </div>
   {% endif %}
 
   <!-- Upload Section Card -->
-  <div class="card" style="margin-bottom: 24px; border: 1px solid #e3e6f0; border-radius: 12px; background: #ffffff; box-shadow: 0 2px 10px rgba(0,0,0,0.06); padding: 24px;">
-    <div class="card-header" style="padding-bottom: 16px; border-bottom: 1px solid #edf2f7; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between;">
-      <div style="display: flex; align-items: center; gap: 10px;">
-        <i class="fas fa-file-csv" style="color: #4e73df; font-size: 1.3rem;"></i>
-        <h3 style="font-size: 1.15rem; font-weight: 600; margin: 0; color: #2d3436;">Upload Student Cohort Data</h3>
+  <div class="card mb-3">
+    <div class="card-header">
+      <div class="card-header-title">
+        <i data-lucide="file-spreadsheet"></i>
+        <span>Upload Student Cohort Data</span>
       </div>
-      <span class="badge" style="background-color: #eaecf4; color: #5a5c69; padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 500;">CSV / Excel</span>
+      <span class="badge badge-info">CSV / Excel</span>
     </div>
-    
-    <div class="card-body" style="padding: 0;">
+
+    <div class="card-body">
       <form action="{{ url_for('bulk_predict') }}" method="POST" enctype="multipart/form-data">
-        <div class="form-group" style="margin-bottom: 20px;">
-          <label for="csv_file" style="display: block; font-weight: 600; color: #4a5568; margin-bottom: 8px;">Select CSV or Excel File</label>
-          <div style="border: 2px dashed #cbd5e0; border-radius: 8px; padding: 28px 20px; text-align: center; background-color: #f8fafc; transition: border-color 0.2s;" id="drop-zone">
-            <i class="fas fa-cloud-upload-alt" style="font-size: 2.2rem; color: #a0aec0; margin-bottom: 12px; display: block;"></i>
-            <input type="file" name="file" id="csv_file" accept=".csv,.xlsx,.xls,.xlsm" required style="display: inline-block; max-width: 320px; margin-bottom: 10px; padding: 6px 12px; font-size: 0.9rem;" class="form-control">
-            <p style="font-size: 0.85rem; color: #718096; margin: 0;">Supports CSV and Excel files (.csv, .xlsx, .xls, .xlsm) up to 50MB</p>
+        <div class="form-group">
+          <label for="csv_file">Select CSV or Excel File</label>
+          <div class="upload-zone" id="drop-zone">
+            <div class="upload-zone-icon">
+              <i data-lucide="upload-cloud" class="icon-lg"></i>
+            </div>
+            <input type="file" name="file" id="csv_file" accept=".csv,.xlsx,.xls,.xlsm" required style="max-width: 360px; margin: 0 auto 10px; display: block;">
+            <p class="form-text" style="margin: 0;">Supports CSV and Excel files (.csv, .xlsx, .xls, .xlsm) up to 50MB</p>
           </div>
         </div>
 
-        <div style="background-color: #edf2f7; border-left: 4px solid #4e73df; padding: 14px 18px; border-radius: 4px; margin-bottom: 22px;">
-          <h5 style="margin: 0 0 6px 0; font-size: 0.9rem; font-weight: 600; color: #2d3748;">
-            <i class="fas fa-info-circle" style="color: #4e73df; margin-right: 6px;"></i>File Structure Guidelines:
-          </h5>
-          <p style="margin: 0 0 4px 0; font-size: 0.85rem; color: #4a5568; line-height: 1.4;">
-            The uploaded file should contain student academic and demographic features required by the trained model (such as credit enrolments, completions, attendance, and academic terms).
-          </p>
-          <p style="margin: 0; font-size: 0.82rem; color: #718096;">
-            Optional student identifier column: <code>student_id</code> or <code>dni_hash</code>. Identifier columns are excluded from predictive inference but used to label results.
-          </p>
+        <div class="alert alert-info mb-3">
+          <i data-lucide="info"></i>
+          <div>
+            <strong style="color: var(--text-primary); display: block; margin-bottom: 4px;">File Structure Guidelines</strong>
+            <div style="font-size: 0.85rem; line-height: 1.55;">
+              The uploaded file should contain student academic and demographic features required by the trained model (credit enrolments, completions, attendance, and academic terms).<br>
+              Optional identifier column: <code>student_id</code> or <code>dni_hash</code>.
+            </div>
+          </div>
         </div>
 
-        <div style="display: flex; gap: 12px; align-items: center;">
-          <button type="submit" class="btn btn-primary" style="background-color: #4e73df; color: #ffffff; border: none; padding: 10px 22px; border-radius: 8px; font-weight: 600; font-size: 0.95rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: background-color 0.2s;">
-            <i class="fas fa-magic"></i> Upload & Run Prediction
+        <div class="flex flex-wrap gap-1 items-center">
+          <button type="submit" class="btn btn-primary">
+            <i data-lucide="sparkles" class="icon-sm"></i>
+            <span>Upload &amp; Run Prediction</span>
           </button>
-          <button type="reset" class="btn btn-secondary" style="background-color: #e2e8f0; color: #4a5568; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 500; font-size: 0.95rem; cursor: pointer;">
-            Clear Selection
+          <button type="reset" class="btn btn-secondary">
+            <i data-lucide="rotate-ccw" class="icon-sm"></i>
+            <span>Clear Selection</span>
           </button>
         </div>
       </form>
@@ -75,147 +77,122 @@
 
   <!-- Results Section -->
   {% if results %}
-  <!-- Summary Stat Cards -->
   {% set total_count = summary.total if summary is defined and summary else results|length %}
   {% set high_risk_count = summary.high if summary is defined and summary else (results|selectattr('risk_level', 'equalto', 'High')|list|length) %}
   {% set med_risk_count = summary.medium if summary is defined and summary else (results|selectattr('risk_level', 'equalto', 'Medium')|list|length) %}
   {% set low_risk_count = summary.low if summary is defined and summary else (results|selectattr('risk_level', 'equalto', 'Low')|list|length) %}
 
-  <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 24px;">
-    <!-- Stat 1: Total Processed -->
-    <div class="stat-card" style="background: #ffffff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); border-left: 5px solid #4e73df; display: flex; justify-content: space-between; align-items: center;">
-      <div>
-        <div style="font-size: 0.8rem; font-weight: 700; color: #4e73df; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Total Processed</div>
-        <div style="font-size: 1.8rem; font-weight: 700; color: #2d3436;">{{ total_count }}</div>
-        <div style="font-size: 0.8rem; color: #858796; margin-top: 2px;">Evaluated records</div>
+  <div class="stat-grid">
+    <div class="stat-card accent">
+      <div class="stat-info">
+        <span class="stat-label">Total Processed</span>
+        <span class="stat-value">{{ total_count }}</span>
+        <span class="stat-meta">Evaluated records</span>
       </div>
-      <div style="width: 48px; height: 48px; border-radius: 50%; background-color: #eaecf4; display: flex; align-items: center; justify-content: center;">
-        <i class="fas fa-users" style="font-size: 1.3rem; color: #4e73df;"></i>
-      </div>
+      <div class="stat-icon"><i data-lucide="users"></i></div>
     </div>
 
-    <!-- Stat 2: High Risk -->
-    <div class="stat-card" style="background: #ffffff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); border-left: 5px solid #e74a3b; display: flex; justify-content: space-between; align-items: center;">
-      <div>
-        <div style="font-size: 0.8rem; font-weight: 700; color: #e74a3b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">High Risk Students</div>
-        <div style="font-size: 1.8rem; font-weight: 700; color: #e74a3b;">{{ high_risk_count }}</div>
-        <div style="font-size: 0.8rem; color: #858796; margin-top: 2px;">
-          {% if total_count > 0 %}{{ "%.1f"|format((high_risk_count / total_count) * 100) }}% of cohort{% else %}0%{% endif %}
-        </div>
+    <div class="stat-card danger">
+      <div class="stat-info">
+        <span class="stat-label">High Risk Students</span>
+        <span class="stat-value">{{ high_risk_count }}</span>
+        <span class="stat-meta">{% if total_count > 0 %}{{ "%.1f"|format((high_risk_count / total_count) * 100) }}% of cohort{% else %}0%{% endif %}</span>
       </div>
-      <div style="width: 48px; height: 48px; border-radius: 50%; background-color: #fdf2f2; display: flex; align-items: center; justify-content: center;">
-        <i class="fas fa-exclamation-triangle" style="font-size: 1.3rem; color: #e74a3b;"></i>
-      </div>
+      <div class="stat-icon"><i data-lucide="alert-triangle"></i></div>
     </div>
 
-    <!-- Stat 3: Medium Risk -->
-    <div class="stat-card" style="background: #ffffff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); border-left: 5px solid #f6c23e; display: flex; justify-content: space-between; align-items: center;">
-      <div>
-        <div style="font-size: 0.8rem; font-weight: 700; color: #f6c23e; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Medium Risk Students</div>
-        <div style="font-size: 1.8rem; font-weight: 700; color: #f6c23e;">{{ med_risk_count }}</div>
-        <div style="font-size: 0.8rem; color: #858796; margin-top: 2px;">
-          {% if total_count > 0 %}{{ "%.1f"|format((med_risk_count / total_count) * 100) }}% of cohort{% else %}0%{% endif %}
-        </div>
+    <div class="stat-card warning">
+      <div class="stat-info">
+        <span class="stat-label">Medium Risk Students</span>
+        <span class="stat-value">{{ med_risk_count }}</span>
+        <span class="stat-meta">{% if total_count > 0 %}{{ "%.1f"|format((med_risk_count / total_count) * 100) }}% of cohort{% else %}0%{% endif %}</span>
       </div>
-      <div style="width: 48px; height: 48px; border-radius: 50%; background-color: #fef9e7; display: flex; align-items: center; justify-content: center;">
-        <i class="fas fa-bell" style="font-size: 1.3rem; color: #f6c23e;"></i>
-      </div>
+      <div class="stat-icon"><i data-lucide="bell"></i></div>
     </div>
 
-    <!-- Stat 4: Low Risk -->
-    <div class="stat-card" style="background: #ffffff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); border-left: 5px solid #1cc88a; display: flex; justify-content: space-between; align-items: center;">
-      <div>
-        <div style="font-size: 0.8rem; font-weight: 700; color: #1cc88a; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Low Risk Students</div>
-        <div style="font-size: 1.8rem; font-weight: 700; color: #1cc88a;">{{ low_risk_count }}</div>
-        <div style="font-size: 0.8rem; color: #858796; margin-top: 2px;">
-          {% if total_count > 0 %}{{ "%.1f"|format((low_risk_count / total_count) * 100) }}% of cohort{% else %}0%{% endif %}
-        </div>
+    <div class="stat-card success">
+      <div class="stat-info">
+        <span class="stat-label">Low Risk Students</span>
+        <span class="stat-value">{{ low_risk_count }}</span>
+        <span class="stat-meta">{% if total_count > 0 %}{{ "%.1f"|format((low_risk_count / total_count) * 100) }}% of cohort{% else %}0%{% endif %}</span>
       </div>
-      <div style="width: 48px; height: 48px; border-radius: 50%; background-color: #e8f8f2; display: flex; align-items: center; justify-content: center;">
-        <i class="fas fa-check-circle" style="font-size: 1.3rem; color: #1cc88a;"></i>
-      </div>
+      <div class="stat-icon"><i data-lucide="check-circle-2"></i></div>
     </div>
   </div>
 
   <!-- Results Table Card -->
-  <div class="card" style="border: 1px solid #e3e6f0; border-radius: 12px; background: #ffffff; box-shadow: 0 2px 10px rgba(0,0,0,0.06); padding: 24px;">
-    <div class="card-header" style="padding-bottom: 16px; border-bottom: 1px solid #edf2f7; margin-bottom: 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+  <div class="card mb-0">
+    <div class="card-header">
       <div>
-        <h3 style="font-size: 1.2rem; font-weight: 600; margin: 0; color: #2d3436;">Prediction Results</h3>
-        <span style="font-size: 0.85rem; color: #858796;">
+        <div class="card-header-title">
+          <i data-lucide="list-checks"></i>
+          <span>Prediction Results</span>
+        </div>
+        <div class="card-subtitle">
           {% if summary is defined and summary and summary.truncated %}
             Showing first {{ summary.displayed }} of {{ summary.total }} records — download CSV for all results.
           {% else %}
             Detailed inference results for each processed student record
           {% endif %}
-        </span>
+        </div>
       </div>
 
       {% if download_file %}
-      <div>
-        <a href="/outputs/{{ download_file }}" class="btn btn-success" download style="background-color: #1cc88a; color: #ffffff; text-decoration: none; padding: 9px 18px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 8px; transition: background-color 0.2s;">
-          <i class="fas fa-file-download"></i> Download CSV Results
-        </a>
-      </div>
+      <a href="/outputs/{{ download_file }}" class="btn btn-success btn-sm" download>
+        <i data-lucide="download" class="icon-xs"></i>
+        <span>Download CSV Results</span>
+      </a>
       {% endif %}
     </div>
 
-    <div class="card-body" style="padding: 0;">
-      <div class="table-responsive" style="overflow-x: auto; max-height: 600px; overflow-y: auto;">
-        <table class="data-table" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.92rem;">
+    <div class="card-body p-0">
+      <div class="table-responsive" style="max-height: 620px; overflow-y: auto;">
+        <table class="data-table">
           <thead>
-            <tr style="background-color: #f8f9fc; border-bottom: 2px solid #e3e6f0; position: sticky; top: 0; z-index: 10;">
-              <th style="padding: 12px 16px; font-weight: 600; color: #4a5568; width: 60px;">#</th>
-              <th style="padding: 12px 16px; font-weight: 600; color: #4a5568;">Student ID / Hash</th>
-              <th style="padding: 12px 16px; font-weight: 600; color: #4a5568;">Predicted Class</th>
-              <th style="padding: 12px 16px; font-weight: 600; color: #4a5568;">Class Label</th>
-              <th style="padding: 12px 16px; font-weight: 600; color: #4a5568;">Dropout Probability</th>
-              <th style="padding: 12px 16px; font-weight: 600; color: #4a5568;">Non-Dropout Prob</th>
-              <th style="padding: 12px 16px; font-weight: 600; color: #4a5568;">Risk Level</th>
+            <tr>
+              <th style="width: 56px;">#</th>
+              <th>Student ID / Hash</th>
+              <th>Predicted Class</th>
+              <th>Class Label</th>
+              <th>Dropout Probability</th>
+              <th>Non-Dropout Prob</th>
+              <th>Risk Level</th>
             </tr>
           </thead>
           <tbody>
             {% for r in results %}
             {% set is_high = (r.risk_level == 'High') %}
-            <tr style="border-bottom: 1px solid #edf2f7; transition: background-color 0.15s; {% if is_high %}background-color: #fff5f5; border-left: 4px solid #e74a3b;{% endif %}" onmouseover="this.style.backgroundColor='{% if is_high %}#fed7d7{% else %}#f8f9fc{% endif %}'" onmouseout="this.style.backgroundColor='{% if is_high %}#fff5f5{% else %}transparent{% endif %}'">
-              <td style="padding: 12px 16px; color: #718096; font-weight: 500;">{{ loop.index }}</td>
-              <td style="padding: 12px 16px; font-family: monospace; font-size: 0.88rem; font-weight: 600; color: #2d3436;">
+            <tr {% if is_high %}class="row-high-risk"{% endif %}>
+              <td class="text-muted">{{ loop.index }}</td>
+              <td class="mono" style="font-weight: 600; color: var(--text-primary);">
                 {{ r.student_id or r.index or ('Student #' ~ loop.index) }}
               </td>
-              <td style="padding: 12px 16px;">
-                <span style="font-weight: 600; color: {% if r.predicted_class == 'A' %}#e74a3b{% else %}#1cc88a{% endif %};">
+              <td>
+                <span style="font-weight: 600; color: {% if r.predicted_class == 'A' %}var(--danger){% else %}var(--success){% endif %};">
                   Class {{ r.predicted_class }}
                 </span>
               </td>
-              <td style="padding: 12px 16px; color: #4a5568; font-weight: 500;">
-                {{ r.class_label }}
-              </td>
-              <td style="padding: 12px 16px;">
+              <td>{{ r.class_label }}</td>
+              <td>
                 {% set drop_pct = (r.dropout_probability * 100) if (r.dropout_probability <= 1.0) else r.dropout_probability %}
-                <div style="display: flex; align-items: center; gap: 8px;">
-                  <div style="flex: 1; max-width: 90px; height: 7px; background-color: #eaecf4; border-radius: 4px; overflow: hidden;">
-                    <div style="width: {{ drop_pct|round(1) }}%; height: 100%; background-color: {% if drop_pct >= 70 %}#e74a3b{% elif drop_pct >= 40 %}#f6c23e{% else %}#1cc88a{% endif %}; border-radius: 4px;"></div>
+                <div class="flex items-center gap-1" style="min-width: 150px;">
+                  <div class="progress-track">
+                    <div class="progress-fill {% if drop_pct >= 70 %}progress-fill-danger{% elif drop_pct >= 40 %}progress-fill-warning{% else %}progress-fill-success{% endif %}" style="width: {{ drop_pct|round(1) }}%;"></div>
                   </div>
-                  <span style="font-weight: 600; color: #2d3436;">{{ "%.1f"|format(drop_pct) }}%</span>
+                  <span style="font-weight: 600; color: var(--text-primary); min-width: 44px; text-align: right;">{{ "%.1f"|format(drop_pct) }}%</span>
                 </div>
               </td>
-              <td style="padding: 12px 16px; color: #718096;">
+              <td class="text-muted">
                 {% set non_drop_pct = (r.non_dropout_probability * 100) if (r.non_dropout_probability <= 1.0) else r.non_dropout_probability %}
                 {{ "%.1f"|format(non_drop_pct) }}%
               </td>
-              <td style="padding: 12px 16px;">
+              <td>
                 {% if r.risk_level == 'High' %}
-                  <span class="badge badge-danger" style="background-color: #e74a3b; color: #ffffff; padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
-                    <i class="fas fa-exclamation-triangle" style="font-size: 0.75rem;"></i> High Risk
-                  </span>
+                <span class="badge badge-danger"><i data-lucide="alert-triangle"></i> High Risk</span>
                 {% elif r.risk_level == 'Medium' %}
-                  <span class="badge badge-warning" style="background-color: #f6c23e; color: #333333; padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
-                    <i class="fas fa-bell" style="font-size: 0.75rem;"></i> Medium Risk
-                  </span>
+                <span class="badge badge-warning"><i data-lucide="bell"></i> Medium Risk</span>
                 {% else %}
-                  <span class="badge badge-success" style="background-color: #1cc88a; color: #ffffff; padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
-                    <i class="fas fa-check-circle" style="font-size: 0.75rem;"></i> Low Risk
-                  </span>
+                <span class="badge badge-success"><i data-lucide="check-circle-2"></i> Low Risk</span>
                 {% endif %}
               </td>
             </tr>
@@ -226,19 +203,19 @@
     </div>
   </div>
   {% else %}
-  <!-- Empty State Guide -->
-  <div class="card" style="border: 1px solid #e3e6f0; border-radius: 12px; background: #ffffff; box-shadow: 0 2px 10px rgba(0,0,0,0.06); padding: 32px; text-align: center;">
-    <div style="width: 72px; height: 72px; border-radius: 50%; background-color: #f0f4ff; margin: 0 auto 16px auto; display: flex; align-items: center; justify-content: center;">
-      <i class="fas fa-users-cog" style="font-size: 2rem; color: #4e73df;"></i>
-    </div>
-    <h3 style="font-size: 1.25rem; font-weight: 600; color: #2d3436; margin: 0 0 8px 0;">No Batch Predictions Run Yet</h3>
-    <p style="color: #858796; max-width: 580px; margin: 0 auto 20px auto; font-size: 0.95rem; line-height: 1.5;">
-      Upload an institutional CSV file above to run high-throughput batch classification across your entire student database. Risk scores and priority labels will be tabulated in real-time.
-    </p>
-    <div style="display: inline-flex; gap: 16px; font-size: 0.85rem; color: #4a5568;">
-      <div><i class="fas fa-check text-success" style="color: #1cc88a; margin-right: 5px;"></i> Instant risk tier classification</div>
-      <div><i class="fas fa-check text-success" style="color: #1cc88a; margin-right: 5px;"></i> Downloadable enriched CSV</div>
-      <div><i class="fas fa-check text-success" style="color: #1cc88a; margin-right: 5px;"></i> Priority intervention highlighting</div>
+  <!-- Empty State -->
+  <div class="card mb-0">
+    <div class="card-body empty-state">
+      <div class="empty-state-icon accent">
+        <i data-lucide="layers" class="icon-lg"></i>
+      </div>
+      <h3>No Batch Predictions Run Yet</h3>
+      <p>Upload a CSV or Excel file above to run batch dropout classification across your student cohort. Risk tiers and enriched exports will appear here.</p>
+      <div class="flex-center flex-wrap gap-2 text-muted" style="font-size: 0.83rem;">
+        <span class="flex items-center gap-1"><i data-lucide="check" class="icon-xs text-accent"></i> Instant risk classification</span>
+        <span class="flex items-center gap-1"><i data-lucide="check" class="icon-xs text-accent"></i> Downloadable CSV export</span>
+        <span class="flex items-center gap-1"><i data-lucide="check" class="icon-xs text-accent"></i> Priority highlighting</span>
+      </div>
     </div>
   </div>
   {% endif %}

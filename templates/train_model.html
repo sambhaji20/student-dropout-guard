@@ -3,312 +3,270 @@
 {% block page_title %}Train ML Model{% endblock %}
 
 {% block content %}
-<div class="train-model-page">
-    <!-- Prototype Dataset Disclaimer -->
-    <div class="alert alert-warning mb-4" style="background-color: #fff3cd; border: 1px solid #ffeeba; color: #856404; padding: 16px 20px; border-radius: 10px; margin-bottom: 24px; display: flex; align-items: flex-start; gap: 14px;">
-        <i class="fas fa-exclamation-triangle" style="font-size: 1.3rem; margin-top: 2px; color: #f6c23e;"></i>
-        <div>
-            <div style="font-weight: 700; font-size: 0.95rem; margin-bottom: 4px;">Prototype Dataset Disclaimer</div>
-            <div style="font-size: 0.88rem; line-height: 1.5;">
-                This application uses a prototype dataset from a Spanish university (hashed/anonymized). It is intended for demonstration purposes only and has NOT been validated for Indian college students or any specific institution.
-            </div>
-        </div>
+<div class="content-wrapper">
+  <!-- Prototype Dataset Disclaimer -->
+  <div class="disclaimer">
+    <i data-lucide="alert-triangle"></i>
+    <div>
+      <strong>Prototype Dataset Disclaimer:</strong> This application uses a prototype dataset from a Spanish university (hashed/anonymized). It is intended for demonstration purposes only and has NOT been validated for Indian college students or any specific institution.
+    </div>
+  </div>
+
+  <!-- Training Results Notification -->
+  {% if results %}
+  <div class="alert alert-success flex-between flex-wrap gap-2">
+    <div class="flex items-center gap-2">
+      <i data-lucide="check-circle-2" class="icon-lg"></i>
+      <div>
+        <strong style="color: #6EE7B7;">Training Complete</strong><br>
+        Best model (<strong>{{ results.best_model_name }}</strong>) saved successfully!
+      </div>
+    </div>
+    <a href="/predict" class="btn btn-primary btn-sm">
+      <i data-lucide="activity" class="icon-xs"></i>
+      <span>Test with Prediction</span>
+    </a>
+  </div>
+  {% endif %}
+
+  <!-- Current Active Model Card -->
+  {% if model_info %}
+  <div class="card mb-3">
+    <div class="card-header">
+      <div class="card-header-title">
+        <i data-lucide="cpu"></i>
+        <span>Current Active Model</span>
+      </div>
+      <span class="badge badge-success">
+        <i data-lucide="check"></i> Ready for Inference
+      </span>
     </div>
 
-    <!-- Training Results Notification (if results exists) -->
-    {% if results %}
-    <div class="alert alert-success mb-4" style="background-color: #d4edda; border: 1px solid #c3e6cb; color: #155724; padding: 18px 20px; border-radius: 10px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <i class="fas fa-check-circle" style="font-size: 1.5rem; color: #1cc88a;"></i>
-            <div>
-                <div style="font-weight: 700; font-size: 1rem;">Training Complete!</div>
-                <div style="font-size: 0.9rem;">
-                    Best model (<strong>{{ results.best_model_name }}</strong>) saved successfully!
-                </div>
-            </div>
-        </div>
+    <div class="card-body">
+      <div class="flex-between flex-wrap gap-2 mb-3">
         <div>
-            <a href="/predict" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
-                <i class="fas fa-chart-line"></i> Test with Prediction
-            </a>
+          <h3 style="margin: 0; font-size: 1.3rem; font-weight: 600; letter-spacing: -0.02em; color: var(--text-primary);">{{ model_info.algorithm }}</h3>
+          <div class="text-muted flex items-center gap-1" style="font-size: 0.83rem; margin-top: 4px;">
+            <i data-lucide="clock" class="icon-xs"></i>
+            <span>Trained on: <strong>{{ model_info.trained_at or 'Recently' }}</strong></span>
+          </div>
         </div>
+        {% if model_info.model_path %}
+        <div class="text-muted flex items-center gap-1" style="font-size: 0.8rem;">
+          <i data-lucide="folder" class="icon-xs"></i>
+          <code>{{ model_info.model_path }}</code>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="grid-auto">
+        <div class="metric-tile">
+          <div class="metric-tile-label">Accuracy</div>
+          <div class="metric-tile-value text-accent">{{ "%.4f"|format(model_info.accuracy) if model_info.accuracy is not none else '—' }}</div>
+          <div class="metric-tile-sub">{% if model_info.accuracy is not none %}{{ "%.2f"|format(model_info.accuracy * 100) }}%{% else %}—{% endif %}</div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-tile-label">Precision</div>
+          <div class="metric-tile-value text-success">{{ "%.4f"|format(model_info.precision_score) if model_info.precision_score is not none else '—' }}</div>
+          <div class="metric-tile-sub">{% if model_info.precision_score is not none %}{{ "%.2f"|format(model_info.precision_score * 100) }}%{% else %}—{% endif %}</div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-tile-label">Recall</div>
+          <div class="metric-tile-value text-warning">{{ "%.4f"|format(model_info.recall) if model_info.recall is not none else '—' }}</div>
+          <div class="metric-tile-sub">{% if model_info.recall is not none %}{{ "%.2f"|format(model_info.recall * 100) }}%{% else %}—{% endif %}</div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-tile-label">F1-Score</div>
+          <div class="metric-tile-value">{{ "%.4f"|format(model_info.f1) if model_info.f1 is not none else '—' }}</div>
+          <div class="metric-tile-sub">{% if model_info.f1 is not none %}{{ "%.2f"|format(model_info.f1 * 100) }}%{% else %}—{% endif %}</div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-tile-label">ROC-AUC</div>
+          <div class="metric-tile-value">{{ "%.4f"|format(model_info.roc_auc) if model_info.roc_auc is not none else 'N/A' }}</div>
+          <div class="metric-tile-sub">Area under curve</div>
+        </div>
+      </div>
     </div>
-    {% endif %}
+  </div>
+  {% endif %}
 
-    <!-- Current Model Info Card (if model_info exists) -->
-    {% if model_info %}
-    <div class="card mb-4" style="margin-bottom: 24px;">
-        <div class="card-header" style="border-bottom: 1px solid #e3e6f0; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-            <div style="font-weight: 700; color: #2d3436; font-size: 1.1rem; display: flex; align-items: center; gap: 10px;">
-                <i class="fas fa-microchip" style="color: #4e73df;"></i> Current Active Model
-            </div>
-            <div>
-                <span class="badge badge-success" style="background-color: #1cc88a; color: #fff; padding: 6px 12px; border-radius: 14px; font-size: 0.8rem; font-weight: 600;">
-                    <i class="fas fa-check"></i> Ready for Inference
-                </span>
-            </div>
+  <!-- Train New Model Card -->
+  <div class="card mb-3">
+    <div class="card-header">
+      <div class="card-header-title">
+        <i data-lucide="brain-circuit"></i>
+        <span>Train &amp; Compare ML Models</span>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <p style="color: var(--text-secondary); margin: 0 0 20px;">
+        Train ML models on the dataset. Compares Logistic Regression, Decision Tree, and Random Forest automatically using stratified validation.
+      </p>
+
+      <div class="subpanel mb-3">
+        <div class="flex items-center gap-1 mb-1" style="font-size: 0.82rem; font-weight: 600; color: var(--text-primary);">
+          <i data-lucide="database" class="icon-xs text-accent"></i>
+          <span>Dataset Specifications</span>
+        </div>
+        <div class="grid-2 text-muted" style="font-size: 0.83rem; gap: 10px;">
+          <div>Path: <code>{{ dataset_path }}</code></div>
+          <div>Volume: 153,121 records (~20,264 unique students)</div>
+          <div>Split: 80% Stratified Training / 20% Testing</div>
+          <div>Target: <code>abandono_hash</code> (Class A = Dropout, Class B = Non-Dropout)</div>
+        </div>
+      </div>
+
+      <form method="POST" action="/train" id="trainForm" onsubmit="handleTrainSubmit()">
+        <div class="alert alert-info mb-3">
+          <i data-lucide="info"></i>
+          <div><strong>Note:</strong> Training may take a few minutes as it fits, evaluates, and compares multiple machine learning algorithms on the preprocessed dataset.</div>
         </div>
 
-        <div class="card-body" style="padding: 24px;">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
-                <div>
-                    <h3 style="margin: 0; font-size: 1.3rem; font-weight: 700; color: #2d3436;">{{ model_info.algorithm }}</h3>
-                    <div style="color: #858796; font-size: 0.85rem; margin-top: 4px;">
-                        <i class="fas fa-clock"></i> Trained on: <strong>{{ model_info.trained_at or 'Recently' }}</strong>
-                    </div>
+        <button type="submit" class="btn btn-primary btn-lg" id="trainSubmitBtn">
+          <i data-lucide="play" class="icon-sm"></i>
+          <span>Train Models Now</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Results Section -->
+  {% if results and results.models %}
+  <div class="card mb-3">
+    <div class="card-header">
+      <div class="card-header-title">
+        <i data-lucide="scale"></i>
+        <span>Model Comparison &amp; Benchmarks</span>
+      </div>
+      <span class="badge badge-info">Evaluated on Test Split</span>
+    </div>
+
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Accuracy</th>
+              <th>Precision</th>
+              <th>Recall</th>
+              <th>F1-Score</th>
+              <th>ROC-AUC</th>
+              <th style="text-align: center;">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in results.models %}
+            {% set is_best = (results.best_model_index == loop.index0) %}
+            <tr {% if is_best %}class="row-best"{% endif %}>
+              <td style="font-weight: 600; color: var(--text-primary);">
+                <div class="flex items-center gap-1">
+                  {% if is_best %}
+                  <i data-lucide="trophy" class="icon-sm text-accent"></i>
+                  {% endif %}
+                  <span>{{ m.name }}</span>
                 </div>
-                {% if model_info.model_path %}
-                <div style="background-color: #f8f9fc; padding: 8px 14px; border-radius: 6px; border: 1px solid #e3e6f0; font-size: 0.8rem; color: #858796;">
-                    <i class="fas fa-folder"></i> <code>{{ model_info.model_path }}</code>
-                </div>
+              </td>
+              <td>{{ "%.4f"|format(m.accuracy) }}</td>
+              <td>{{ "%.4f"|format(m.precision) }}</td>
+              <td>{{ "%.4f"|format(m.recall) }}</td>
+              <td>{{ "%.4f"|format(m.f1) }}</td>
+              <td>{{ "%.4f"|format(m.roc_auc) if m.roc_auc is not none else 'N/A' }}</td>
+              <td style="text-align: center;">
+                {% if is_best %}
+                <span class="badge badge-accent"><i data-lucide="star"></i> Selected Best</span>
+                {% else %}
+                <span class="badge badge-secondary">Evaluated</span>
                 {% endif %}
-            </div>
-
-            <!-- Metric Cards Grid -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 16px;">
-                <div class="stat-card" style="background: linear-gradient(135deg, #f8f9fc 0%, #eef2f7 100%); border-radius: 10px; padding: 16px; border-left: 4px solid #4e73df;">
-                    <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: #858796; font-weight: 700;">Accuracy</div>
-                    <div style="font-size: 1.5rem; font-weight: 700; color: #4e73df; margin-top: 4px;">
-                        {{ "%.4f"|format(model_info.accuracy) if model_info.accuracy is not none else '—' }}
-                    </div>
-                    <div style="font-size: 0.75rem; color: #858796; margin-top: 2px;">
-                        ({{ "%.2f"|format(model_info.accuracy * 100) }}%)
-                    </div>
-                </div>
-
-                <div class="stat-card" style="background: linear-gradient(135deg, #f8f9fc 0%, #eef2f7 100%); border-radius: 10px; padding: 16px; border-left: 4px solid #1cc88a;">
-                    <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: #858796; font-weight: 700;">Precision</div>
-                    <div style="font-size: 1.5rem; font-weight: 700; color: #1cc88a; margin-top: 4px;">
-                        {{ "%.4f"|format(model_info.precision_score) if model_info.precision_score is not none else '—' }}
-                    </div>
-                    <div style="font-size: 0.75rem; color: #858796; margin-top: 2px;">
-                        ({{ "%.2f"|format(model_info.precision_score * 100) }}%)
-                    </div>
-                </div>
-
-                <div class="stat-card" style="background: linear-gradient(135deg, #f8f9fc 0%, #eef2f7 100%); border-radius: 10px; padding: 16px; border-left: 4px solid #f6c23e;">
-                    <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: #858796; font-weight: 700;">Recall</div>
-                    <div style="font-size: 1.5rem; font-weight: 700; color: #f6c23e; margin-top: 4px;">
-                        {{ "%.4f"|format(model_info.recall) if model_info.recall is not none else '—' }}
-                    </div>
-                    <div style="font-size: 0.75rem; color: #858796; margin-top: 2px;">
-                        ({{ "%.2f"|format(model_info.recall * 100) }}%)
-                    </div>
-                </div>
-
-                <div class="stat-card" style="background: linear-gradient(135deg, #f8f9fc 0%, #eef2f7 100%); border-radius: 10px; padding: 16px; border-left: 4px solid #36b9cc;">
-                    <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: #858796; font-weight: 700;">F1-Score</div>
-                    <div style="font-size: 1.5rem; font-weight: 700; color: #36b9cc; margin-top: 4px;">
-                        {{ "%.4f"|format(model_info.f1) if model_info.f1 is not none else '—' }}
-                    </div>
-                    <div style="font-size: 0.75rem; color: #858796; margin-top: 2px;">
-                        ({{ "%.2f"|format(model_info.f1 * 100) }}%)
-                    </div>
-                </div>
-
-                <div class="stat-card" style="background: linear-gradient(135deg, #f8f9fc 0%, #eef2f7 100%); border-radius: 10px; padding: 16px; border-left: 4px solid #6f42c1;">
-                    <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: #858796; font-weight: 700;">ROC-AUC</div>
-                    <div style="font-size: 1.5rem; font-weight: 700; color: #6f42c1; margin-top: 4px;">
-                        {{ "%.4f"|format(model_info.roc_auc) if model_info.roc_auc is not none else 'N/A' }}
-                    </div>
-                    <div style="font-size: 0.75rem; color: #858796; margin-top: 2px;">Area under curve</div>
-                </div>
-            </div>
-        </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     </div>
-    {% endif %}
+  </div>
 
-    <!-- Train New Model Card -->
-    <div class="card mb-4" style="margin-bottom: 24px;">
-        <div class="card-header" style="border-bottom: 1px solid #e3e6f0; padding: 16px 24px;">
-            <div style="font-weight: 700; color: #2d3436; font-size: 1.1rem; display: flex; align-items: center; gap: 10px;">
-                <i class="fas fa-brain" style="color: #4e73df;"></i> Train & Compare ML Models
-            </div>
-        </div>
-
-        <div class="card-body" style="padding: 24px;">
-            <p style="color: #2d3436; font-size: 1rem; line-height: 1.6; margin-top: 0;">
-                Train ML models on the dataset. Compares Logistic Regression, Decision Tree, and Random Forest.
-            </p>
-
-            <div style="background-color: #f8f9fc; border-radius: 8px; padding: 16px 20px; border: 1px solid #e3e6f0; margin-bottom: 24px;">
-                <div style="font-size: 0.85rem; font-weight: 700; color: #2d3436; margin-bottom: 8px;">
-                    <i class="fas fa-database" style="color: #4e73df;"></i> Dataset Specifications
-                </div>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; font-size: 0.85rem; color: #858796;">
-                    <div>• <strong>Path:</strong> <code>c:\Users\asus\Downloads\dataset_2021_hash\dataset_2021_hash.csv</code></div>
-                    <div>• <strong>Volume:</strong> 153,121 records (~20,264 unique students)</div>
-                    <div>• <strong>Split:</strong> 80% Stratified Training / 20% Testing</div>
-                    <div>• <strong>Target:</strong> abandono_hash (Class A = Dropout, Class B = Non-Dropout)</div>
-                </div>
-            </div>
-
-            <form method="POST" action="/train" id="trainForm" onsubmit="handleTrainSubmit()">
-                <div style="margin-bottom: 20px;">
-                    <div class="alert alert-info py-2" style="background-color: #e8f4fd; border: 1px solid #b8daff; color: #004085; padding: 12px 16px; border-radius: 6px; font-size: 0.85rem;">
-                        <i class="fas fa-info-circle"></i> <strong>Note:</strong> Training may take a few minutes as it trains, cross-validates, and compares multiple machine learning algorithms on the preprocessed dataset.
-                    </div>
-                </div>
-
-                <button type="submit" class="btn btn-primary btn-lg" id="trainSubmitBtn" style="display: inline-flex; align-items: center; gap: 10px; font-size: 1.05rem; padding: 12px 28px;">
-                    <i class="fas fa-play"></i> Train Models Now
-                </button>
-            </form>
-        </div>
+  <!-- Confusion Matrices -->
+  <div class="card mb-0">
+    <div class="card-header">
+      <div class="card-header-title">
+        <i data-lucide="grid-2x2"></i>
+        <span>Confusion Matrices by Algorithm</span>
+      </div>
     </div>
 
-    <!-- Results Section (Model Comparison and Confusion Matrices) -->
-    {% if results and results.models %}
-    <!-- Model Comparison Table -->
-    <div class="card mb-4" style="margin-bottom: 24px;">
-        <div class="card-header" style="border-bottom: 1px solid #e3e6f0; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center;">
-            <div style="font-weight: 700; color: #2d3436; font-size: 1.1rem; display: flex; align-items: center; gap: 10px;">
-                <i class="fas fa-balance-scale" style="color: #4e73df;"></i> Model Comparison & Benchmarks
-            </div>
-            <span class="badge badge-info" style="font-size: 0.8rem;">Evaluated on Test Split</span>
-        </div>
+    <div class="card-body">
+      <div class="grid-3">
+        {% for m in results.models %}
+        {% set is_best = (results.best_model_index == loop.index0) %}
+        <div class="subpanel" {% if is_best %}style="border-color: var(--accent-border-hover); background: rgba(249, 115, 22, 0.04);"{% endif %}>
+          <div class="flex-between mb-2">
+            <h4 style="margin: 0; font-size: 0.98rem; font-weight: 600; color: var(--text-primary);">{{ m.name }}</h4>
+            {% if is_best %}
+            <span class="badge badge-accent">Best</span>
+            {% endif %}
+          </div>
 
-        <div class="card-body" style="padding: 0;">
-            <div style="overflow-x: auto;">
-                <table class="data-table" style="width: 100%; border-collapse: collapse; text-align: left;">
-                    <thead>
-                        <tr style="background-color: #f8f9fc; border-bottom: 2px solid #e3e6f0; color: #4e73df; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;">
-                            <th style="padding: 14px 18px;">Model</th>
-                            <th style="padding: 14px 18px;">Accuracy</th>
-                            <th style="padding: 14px 18px;">Precision</th>
-                            <th style="padding: 14px 18px;">Recall</th>
-                            <th style="padding: 14px 18px;">F1-Score</th>
-                            <th style="padding: 14px 18px;">ROC-AUC</th>
-                            <th style="padding: 14px 18px; text-align: center;">Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for m in results.models %}
-                        {% set is_best = (results.best_model_index == loop.index0) %}
-                        <tr style="border-bottom: 1px solid #e3e6f0; {% if is_best %}background-color: rgba(28, 200, 138, 0.08); font-weight: 600;{% endif %}">
-                            <td style="padding: 14px 18px; color: #2d3436;">
-                                <div style="display: flex; align-items: center; gap: 8px;">
-                                    {% if is_best %}
-                                    <i class="fas fa-trophy" style="color: #f6c23e;"></i>
-                                    {% endif %}
-                                    <span>{{ m.name }}</span>
-                                </div>
-                            </td>
-                            <td style="padding: 14px 18px; color: #2d3436;">{{ "%.4f"|format(m.accuracy) }}</td>
-                            <td style="padding: 14px 18px; color: #2d3436;">{{ "%.4f"|format(m.precision) }}</td>
-                            <td style="padding: 14px 18px; color: #2d3436;">{{ "%.4f"|format(m.recall) }}</td>
-                            <td style="padding: 14px 18px; color: #2d3436;">{{ "%.4f"|format(m.f1) }}</td>
-                            <td style="padding: 14px 18px; color: #2d3436;">
-                                {{ "%.4f"|format(m.roc_auc) if m.roc_auc is not none else 'N/A' }}
-                            </td>
-                            <td style="padding: 14px 18px; text-align: center;">
-                                {% if is_best %}
-                                <span class="badge badge-success" style="background-color: #1cc88a; color: #fff; padding: 4px 10px; border-radius: 12px; font-size: 0.75rem;">
-                                    <i class="fas fa-star"></i> Selected Best
-                                </span>
-                                {% else %}
-                                <span class="badge badge-secondary" style="background-color: #858796; color: #fff; padding: 4px 8px; border-radius: 12px; font-size: 0.75rem;">
-                                    Evaluated
-                                </span>
-                                {% endif %}
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+          {% if m.confusion_matrix and m.confusion_matrix|length >= 2 %}
+          <div class="table-responsive">
+            <table class="cm-table">
+              <thead>
+                <tr>
+                  <th class="cm-axis" style="font-size: 0.7rem;">Actual \ Pred</th>
+                  <th class="cm-axis">Dropout</th>
+                  <th class="cm-axis">Non-Drop</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th class="cm-axis">Dropout</th>
+                  <td class="cm-cell cm-cell-good">
+                    <div class="cm-val">{{ m.confusion_matrix[0][0] }}</div>
+                    <div class="cm-lbl">TP</div>
+                  </td>
+                  <td class="cm-cell cm-cell-bad">
+                    <div class="cm-val">{{ m.confusion_matrix[0][1] }}</div>
+                    <div class="cm-lbl">FN</div>
+                  </td>
+                </tr>
+                <tr>
+                  <th class="cm-axis">Non-Drop</th>
+                  <td class="cm-cell cm-cell-bad">
+                    <div class="cm-val">{{ m.confusion_matrix[1][0] }}</div>
+                    <div class="cm-lbl">FP</div>
+                  </td>
+                  <td class="cm-cell cm-cell-good">
+                    <div class="cm-val">{{ m.confusion_matrix[1][1] }}</div>
+                    <div class="cm-lbl">TN</div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <p class="text-center text-muted" style="padding: 20px 0; margin: 0;">Confusion matrix data not available.</p>
+          {% endif %}
         </div>
+        {% endfor %}
+      </div>
     </div>
-
-    <!-- Confusion Matrices for Each Model -->
-    <div class="card">
-        <div class="card-header" style="border-bottom: 1px solid #e3e6f0; padding: 16px 24px;">
-            <div style="font-weight: 700; color: #2d3436; font-size: 1.1rem; display: flex; align-items: center; gap: 10px;">
-                <i class="fas fa-th" style="color: #4e73df;"></i> Confusion Matrices by Algorithm
-            </div>
-        </div>
-
-        <div class="card-body" style="padding: 24px;">
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px;">
-                {% for m in results.models %}
-                {% set is_best = (results.best_model_index == loop.index0) %}
-                <div style="background-color: #ffffff; border-radius: 10px; border: 1px solid {% if is_best %}#1cc88a{% else %}#e3e6f0{% endif %}; padding: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.04);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-                        <h4 style="margin: 0; font-size: 1.05rem; font-weight: 700; color: #2d3436;">
-                            {{ m.name }}
-                        </h4>
-                        {% if is_best %}
-                        <span class="badge badge-success" style="background-color: #1cc88a; color: #fff; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem;">
-                            Best Model
-                        </span>
-                        {% endif %}
-                    </div>
-
-                    <!-- 2x2 Styled Confusion Matrix Table -->
-                    {% if m.confusion_matrix and m.confusion_matrix|length >= 2 %}
-                    <div style="overflow-x: auto;">
-                        <table style="width: 100%; border-collapse: separate; border-spacing: 6px; text-align: center; font-size: 0.85rem;">
-                            <thead>
-                                <tr>
-                                    <th style="padding: 6px; color: #858796; font-weight: 600; text-align: left;">Actual \ Predicted</th>
-                                    <th style="padding: 6px; background-color: #f8f9fc; border-radius: 6px; color: #e74a3b; font-weight: 700;">
-                                        Pred Dropout
-                                    </th>
-                                    <th style="padding: 6px; background-color: #f8f9fc; border-radius: 6px; color: #1cc88a; font-weight: 700;">
-                                        Pred Non-Dropout
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <th style="padding: 8px; text-align: left; background-color: #f8f9fc; border-radius: 6px; color: #e74a3b; font-weight: 700;">
-                                        Actual Dropout
-                                    </th>
-                                    <td style="padding: 12px; background-color: rgba(28, 200, 138, 0.15); border: 1px solid rgba(28, 200, 138, 0.4); border-radius: 6px;">
-                                        <div style="font-size: 1.25rem; font-weight: 700; color: #155724;">{{ m.confusion_matrix[0][0] }}</div>
-                                        <div style="font-size: 0.7rem; color: #155724; font-weight: 600; margin-top: 2px;">True Positive (TP)</div>
-                                    </td>
-                                    <td style="padding: 12px; background-color: rgba(231, 74, 59, 0.1); border: 1px solid rgba(231, 74, 59, 0.3); border-radius: 6px;">
-                                        <div style="font-size: 1.25rem; font-weight: 700; color: #721c24;">{{ m.confusion_matrix[0][1] }}</div>
-                                        <div style="font-size: 0.7rem; color: #721c24; font-weight: 600; margin-top: 2px;">False Negative (FN)</div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th style="padding: 8px; text-align: left; background-color: #f8f9fc; border-radius: 6px; color: #1cc88a; font-weight: 700;">
-                                        Actual Non-Dropout
-                                    </th>
-                                    <td style="padding: 12px; background-color: rgba(231, 74, 59, 0.1); border: 1px solid rgba(231, 74, 59, 0.3); border-radius: 6px;">
-                                        <div style="font-size: 1.25rem; font-weight: 700; color: #721c24;">{{ m.confusion_matrix[1][0] }}</div>
-                                        <div style="font-size: 0.7rem; color: #721c24; font-weight: 600; margin-top: 2px;">False Positive (FP)</div>
-                                    </td>
-                                    <td style="padding: 12px; background-color: rgba(28, 200, 138, 0.15); border: 1px solid rgba(28, 200, 138, 0.4); border-radius: 6px;">
-                                        <div style="font-size: 1.25rem; font-weight: 700; color: #155724;">{{ m.confusion_matrix[1][1] }}</div>
-                                        <div style="font-size: 0.7rem; color: #155724; font-weight: 600; margin-top: 2px;">True Negative (TN)</div>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    {% else %}
-                    <div style="text-align: center; color: #858796; padding: 20px;">
-                        Confusion matrix data not available.
-                    </div>
-                    {% endif %}
-                </div>
-                {% endfor %}
-            </div>
-        </div>
-    </div>
-    {% endif %}
+  </div>
+  {% endif %}
 </div>
 
 <script>
 function handleTrainSubmit() {
-    var btn = document.getElementById('trainSubmitBtn');
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Training in progress (may take a few minutes)...';
-    btn.classList.add('disabled');
-    return true;
+  var btn = document.getElementById('trainSubmitBtn');
+  btn.disabled = true;
+  btn.classList.add('disabled');
+  btn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Training in progress (may take a few minutes)...</span>';
+  return true;
 }
 </script>
 {% endblock %}
