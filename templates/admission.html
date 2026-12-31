@@ -142,7 +142,7 @@
       <span class="badge badge-info">CSV / XLSX</span>
     </div>
     <div class="card-body">
-      <form action="{{ url_for('admission_import') }}" method="POST" enctype="multipart/form-data">
+      <form id="admissionImportForm" action="{{ url_for('admission_import') }}" method="POST" enctype="multipart/form-data">
         <div class="form-group">
           <label for="file">Choose CSV or Excel Spreadsheet (.csv, .xlsx)</label>
           <div class="upload-zone">
@@ -166,13 +166,115 @@
         </div>
 
         <div class="mt-2">
-          <button type="submit" class="btn btn-primary">
+          <button type="submit" id="importSubmitBtn" class="btn btn-primary">
             <i data-lucide="upload"></i>
             <span>Upload and Import Data</span>
           </button>
         </div>
+
+        <div id="importProgressBox" class="subpanel mt-2" style="display: none;">
+          <div class="flex-between mb-1">
+            <span id="importProgressLabel" style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary);">Importing...</span>
+            <span id="importProgressPct" class="mono text-accent" style="font-size: 0.85rem; font-weight: 600;">0%</span>
+          </div>
+          <div class="progress-track progress-track-lg">
+            <div id="importProgressBar" class="progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+        <div id="importStatusBox" class="mt-2" style="display: none;"></div>
       </form>
     </div>
   </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const form = document.getElementById('admissionImportForm');
+  const fileInput = document.getElementById('file');
+  const submitBtn = document.getElementById('importSubmitBtn');
+  const progressBox = document.getElementById('importProgressBox');
+  const progressBar = document.getElementById('importProgressBar');
+  const progressLabel = document.getElementById('importProgressLabel');
+  const progressPct = document.getElementById('importProgressPct');
+  const statusBox = document.getElementById('importStatusBox');
+
+  if (!form || !fileInput) return;
+  const CHUNK_THRESHOLD = 3 * 1024 * 1024;
+  const MAX_SINGLE_XLSX = 4.2 * 1024 * 1024;
+
+  function showStatus(type, msg) {
+    statusBox.style.display = 'flex';
+    statusBox.className = 'alert alert-' + type + ' mt-2';
+    statusBox.innerHTML = '<i data-lucide="' + (type === 'success' ? 'check-circle-2' : 'alert-circle') + '"></i><div>' + msg + '</div>';
+    if (window.lucide) lucide.createIcons();
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = '<i data-lucide="upload"></i><span>Upload and Import Data</span>';
+    if (window.lucide) lucide.createIcons();
+  }
+
+  form.addEventListener('submit', async function (e) {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+
+    const lower = file.name.toLowerCase();
+    if (!lower.endsWith('.csv')) {
+      if (file.size > MAX_SINGLE_XLSX) {
+        e.preventDefault();
+        showStatus('danger', 'Excel files larger than 4.2 MB exceed Vercel\'s upload limit. Please save as <strong>.csv</strong> and upload again.');
+      }
+      return;
+    }
+
+    if (file.size <= CHUNK_THRESHOLD) return;
+
+    e.preventDefault();
+    statusBox.style.display = 'none';
+    progressBox.style.display = 'block';
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Importing...</span>';
+
+    try {
+      const text = await file.text();
+      const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+      if (lines.length < 2) {
+        showStatus('danger', 'Uploaded CSV file has no data rows.');
+        return;
+      }
+
+      const header = lines[0];
+      const dataLines = lines.slice(1);
+      const BATCH_SIZE = 400;
+      const totalBatches = Math.ceil(dataLines.length / BATCH_SIZE);
+      let totalSuccess = 0, totalErrors = 0;
+
+      for (let b = 0; b < totalBatches; b++) {
+        const slice = dataLines.slice(b * BATCH_SIZE, (b + 1) * BATCH_SIZE);
+        const resp = await fetch('/api/admission-import-chunk', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ csv_text: header + '\n' + slice.join('\n') })
+        });
+        const data = await resp.json();
+        if (!resp.ok || data.error) {
+          showStatus('danger', data.error || ('Server error (' + resp.status + ')'));
+          return;
+        }
+        totalSuccess += data.success_count || 0;
+        totalErrors += data.error_count || 0;
+        const pct = Math.round(((b + 1) / totalBatches) * 100);
+        progressBar.style.width = pct + '%';
+        progressPct.textContent = pct + '%';
+        progressLabel.textContent = `Imported ${totalSuccess.toLocaleString()} students...`;
+      }
+
+      showStatus(totalSuccess > 0 ? 'success' : 'warning',
+        `Data import finished: ${totalSuccess} students added successfully (${totalErrors} skipped/errors).`);
+    } catch (err) {
+      showStatus('danger', 'Import failed: ' + err.message);
+    }
+  });
+})();
+</script>
 {% endblock %}

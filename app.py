@@ -191,7 +191,7 @@ def login_required(f):
 
 
 def read_uploaded_dataframe(file):
-    """Return a pandas DataFrame for CSV/Excel uploads with common delimiter fallbacks."""
+    """Return a pandas DataFrame for CSV/Excel uploads with common delimiter & encoding fallbacks."""
     filename = (file.filename or '').lower()
     if not filename:
         raise ValueError('No file selected.')
@@ -200,17 +200,30 @@ def read_uploaded_dataframe(file):
 
     try:
         if filename.endswith('.csv'):
-            try:
-                return pd.read_csv(file)
-            except Exception:
-                file.seek(0)
-                return pd.read_csv(file, sep=';', decimal=',')
+            raw_bytes = file.read()
+            if not raw_bytes:
+                raise ValueError('Uploaded CSV file is empty.')
+            for enc in ('utf-8', 'utf-8-sig', 'latin-1'):
+                try:
+                    text = raw_bytes.decode(enc)
+                    break
+                except UnicodeDecodeError:
+                    continue
+            else:
+                text = raw_bytes.decode('latin-1', errors='replace')
+
+            df = pd.read_csv(io.StringIO(text), low_memory=False)
+            if len(df.columns) == 1 and ';' in str(df.columns[0]):
+                df = pd.read_csv(io.StringIO(text), sep=';', decimal=',', low_memory=False)
+            return df
 
         if filename.endswith(('.xlsx', '.xls', '.xlsm')):
             file.seek(0)
             return pd.read_excel(file)
 
         raise ValueError('Unsupported file format. Please upload a CSV or Excel file.')
+    except ValueError:
+        raise
     except Exception as exc:
         raise ValueError(f'Unable to read the uploaded file. {exc}') from exc
 
@@ -1113,7 +1126,163 @@ def bulk_predict():
     return render_template('bulk_prediction.html', results=None, errors=None, download_file=None)
 
 
+@app.route('/api/admission-import-chunk', methods=['POST'])
+@login_required
+def api_admission_import_chunk():
+    """Process a chunked CSV batch for student admission import (bypasses 4.5MB serverless limit)."""
+    payload = request.get_json(silent=True) or {}
+    csv_text = payload.get('csv_text', '')
+    sep = payload.get('sep', ',')
+    if not csv_text:
+        return jsonify({'error': 'Empty chunk received.'}), 400
+
+    try:
+        if sep == ';':
+            df = pd.read_csv(io.StringIO(csv_text), sep=';', decimal=',', low_memory=False)
+        else:
+            df = pd.read_csv(io.StringIO(csv_text), low_memory=False)
+            if len(df.columns) == 1 and ';' in str(df.columns[0]):
+                df = pd.read_csv(io.StringIO(csv_text), sep=';', decimal=',', low_memory=False)
+    except Exception as exc:
+        return jsonify({'error': f'Failed to parse CSV chunk: {exc}'}), 400
+
+    col_map = {}
+    for c in df.columns:
+        clean = str(c).strip().lower().replace(' ', '_')
+        if clean in ['student_id', 'id', 'roll_no', 'dni_hash', 'rollnumber', 'enrollment_no']:
+            col_map['student_id'] = c
+        elif clean in ['name', 'student_name', 'nombre', 'full_name']:
+            col_map['name'] = c
+        elif clean in ['gender', 'sex', 'sexo']:
+            col_map['gender'] = c
+        elif clean in ['dob', 'date_of_birth', 'birth_date', 'fecha_nacimiento']:
+            col_map['dob'] = c
+        elif clean in ['department', 'dept', 'departamento', 'branch']:
+            col_map['department'] = c
+        elif clean in ['course', 'program', 'carrera', 'degree']:
+            col_map['course'] = c
+        elif clean in ['admission_year', 'year', 'anyo_ingreso', 'batch']:
+            col_map['admission_year'] = c
+        elif clean in ['semester', 'sem', 'curso']:
+            col_map['semester'] = c
+        elif clean in ['email', 'mail', 'correo']:
+            col_map['email'] = c
+        elif clean in ['phone', 'mobile', 'telefono', 'contact']:
+            col_map['phone'] = c
+        elif clean in ['status', 'estado']:
+            col_map['status'] = c
+
+    if 'student_id' not in col_map or 'name' not in col_map:
+        return jsonify({'error': 'File must contain at least Student ID and Name columns.'}), 400
+
+    success_count = 0
+    error_count = 0
+    for _, row in df.iterrows():
+        sid = str(row[col_map['student_id']]).strip()
+        name = str(row[col_map['name']]).strip()
+        if not sid or not name or sid == 'nan' or name == 'nan':
+            error_count += 1
+            continue
+
+        adm_year = datetime.now().year
+        if 'admission_year' in col_map:
+            try:
+                adm_year = int(row[col_map['admission_year']])
+            except (ValueError, TypeError):
+                adm_year = datetime.now().year
+
+        sem = 1
+        if 'semester' in col_map:
+            try:
+                sem = int(row[col_map['semester']])
+            except (ValueError, TypeError):
+                sem = 1
+
+        student_data = {
+            'student_id': sid,
+            'name': name,
+            'gender': str(row[col_map['gender']]).strip() if 'gender' in col_map and pd.notna(row[col_map['gender']]) else 'Other',
+            'dob': str(row[col_map['dob']]).strip() if 'dob' in col_map and pd.notna(row[col_map['dob']]) else '',
+            'department': str(row[col_map['department']]).strip() if 'department' in col_map and pd.notna(row[col_map['department']]) else DEPARTMENTS[0],
+            'course': str(row[col_map['course']]).strip() if 'course' in col_map and pd.notna(row[col_map['course']]) else COURSES[0],
+            'admission_year': adm_year,
+            'semester': sem,
+            'email': str(row[col_map['email']]).strip() if 'email' in col_map and pd.notna(row[col_map['email']]) else '',
+            'phone': str(row[col_map['phone']]).strip() if 'phone' in col_map and pd.notna(row[col_map['phone']]) else '',
+            'status': str(row[col_map['status']]).strip() if 'status' in col_map and pd.notna(row[col_map['status']]) else 'Active',
+        }
+        try:
+            add_student(student_data)
+            success_count += 1
+        except Exception:
+            error_count += 1
+
+    return jsonify({'success_count': success_count, 'error_count': error_count})
+
+
 @app.route('/download-output/<filename>', methods=['GET'])
+@app.route('/api/bulk-predict-chunk', methods=['POST'])
+@login_required
+def api_bulk_predict_chunk():
+    """Process a chunked CSV batch for bulk prediction (bypasses 4.5MB serverless limit)."""
+    artifacts = load_model(MODELS_DIR)
+    if not artifacts:
+        return jsonify({'error': 'No trained model found. Please train a model first.'}), 400
+
+    payload = request.get_json(silent=True) or {}
+    csv_text = payload.get('csv_text', '')
+    row_offset = int(payload.get('row_offset', 0))
+    if not csv_text:
+        return jsonify({'error': 'Empty CSV chunk received.'}), 400
+
+    try:
+        df = pd.read_csv(io.StringIO(csv_text), low_memory=False)
+        if len(df.columns) == 1 and ';' in str(df.columns[0]):
+            df = pd.read_csv(io.StringIO(csv_text), sep=';', decimal=',', low_memory=False)
+    except Exception as exc:
+        return jsonify({'error': f'Failed to parse CSV chunk: {exc}'}), 400
+
+    try:
+        predictions = predict_bulk(artifacts, df)
+    except ValueError as exc:
+        return jsonify({'error': str(exc)}), 400
+    except Exception as exc:
+        return jsonify({'error': f'Prediction error: {exc}'}), 500
+
+    col_map = {str(c).strip().lower(): c for c in df.columns}
+    id_col = None
+    for col in ['student_id', 'dni_hash', 'id', 'roll_no', 'enrollment_no']:
+        if col in col_map:
+            id_col = col_map[col]
+            break
+
+    id_values = df[id_col].tolist() if id_col else None
+    results_list = []
+    db_rows = []
+    for i, pred in enumerate(predictions):
+        sid = str(id_values[i]) if id_values is not None else f'STUDENT_{row_offset + i + 1}'
+        db_rows.append({
+            'student_id': sid,
+            'predicted_class': pred['predicted_class'],
+            'dropout_prob': pred['dropout_probability'],
+            'non_dropout_prob': pred['non_dropout_probability'],
+            'risk_level': pred['risk_level'],
+        })
+        results_list.append({
+            'student_id': sid,
+            'predicted_class': pred['predicted_class'],
+            'class_label': pred['class_label'],
+            'dropout_probability': pred['dropout_probability'],
+            'non_dropout_probability': pred['non_dropout_probability'],
+            'risk_level': pred['risk_level'],
+            'matched_features': pred.get('matched_features', 0),
+            'total_features': pred.get('total_features', 0),
+        })
+
+    save_predictions_bulk(db_rows)
+    return jsonify({'results': results_list})
+
+
 @app.route('/outputs/<filename>', methods=['GET'])
 @login_required
 def download_output(filename):
