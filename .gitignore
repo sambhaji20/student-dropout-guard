@@ -15,6 +15,7 @@ libs/
 phase1/
 
 # Local app runtime data
+.vercel
 instance/
 uploads/
 models/*
@@ -35,3 +36,4 @@ Thumbs.db
 
 # Jupyter
 .ipynb_checkpoints/
+.env*
